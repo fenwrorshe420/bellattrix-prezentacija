@@ -185,6 +185,35 @@ h2{font-size:clamp(1.9rem,3.2vw,3rem);line-height:1.08;max-width:900px}
 .addons{margin-top:14px;font-size:.78rem;color:var(--muted);line-height:1.6}
 .addons b{color:#fff;font-weight:500}
 
+/* klikabilna kartica + prozor sa paketima */
+.clickable{cursor:pointer}
+.clickable:hover{border-color:var(--soft);box-shadow:0 0 34px rgba(176,38,255,.3)}
+.more{display:inline-block;margin-top:12px;font-size:.76rem;font-weight:500;color:var(--soft);transition:transform .25s}
+.clickable:hover .more{transform:translateX(4px);color:#fff}
+.modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:4vh 5vw;background:rgba(5,2,12,.72);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.modal.open{opacity:1;visibility:visible}
+.mpanel{position:relative;width:min(1180px,100%);max-height:92vh;overflow-y:auto;padding:34px 34px 26px;border-radius:24px;
+  border:1px solid rgba(217,168,255,.3);background:linear-gradient(180deg,rgba(24,10,46,.96),rgba(8,3,18,.97));
+  box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 80px rgba(176,38,255,.2);transform:translateY(30px) scale(.97);transition:transform .5s cubic-bezier(.2,1.2,.3,1)}
+.modal.open .mpanel{transform:none}
+.mpanel h2{font-size:clamp(1.6rem,2.6vw,2.4rem)}
+.mclose{position:absolute;top:16px;right:18px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);
+  color:#fff;font-size:1.4rem;line-height:1;cursor:pointer;transition:background .2s,border-color .2s}
+.mclose:hover{background:rgba(176,38,255,.25);border-color:var(--soft)}
+.modal .web3 .card{opacity:0;transform:translateY(24px);transition:opacity .5s,transform .6s cubic-bezier(.2,1.2,.3,1)}
+.modal.open .web3 .card{opacity:1;transform:none;transition-delay:calc(.12s + var(--j) * .1s)}
+
+.xtra{margin-top:14px;display:grid;gap:6px;font-size:.76rem;color:var(--muted);line-height:1.55}
+.xtra b{color:#fff;font-weight:500}
+.xtra .slogan{color:var(--soft);font-family:var(--head);font-size:.85rem;margin-top:2px}
+
+.aisol{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.aisol div{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass)}
+.aisol b{display:block;font:500 .82rem var(--body)}
+.aisol span{font-size:.72rem;color:var(--soft)}
+.aimore{margin-top:12px;font-size:.78rem;color:var(--soft)}
+
 /* AI sistemi */
 .ai{display:grid;grid-template-columns:1.1fr .9fr;gap:5vw;align-items:center}
 .ailist{list-style:none;display:grid;gap:10px;margin-top:24px}
@@ -219,7 +248,8 @@ h2{font-size:clamp(1.9rem,3.2vw,3rem);line-height:1.08;max-width:900px}
 .pcap{text-align:center;font-size:.72rem;color:var(--dim);margin-top:12px}
 
 /* zbirni paketi */
-.bund{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.bund{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+.bund .csize{white-space:normal;line-height:1.5}
 .slide.tight{padding-top:96px;padding-bottom:86px}
 .bund .card{padding:16px 18px}
 .cons{position:absolute;top:14px;right:14px;width:52px;height:30px;overflow:visible}
@@ -227,6 +257,11 @@ h2{font-size:clamp(1.9rem,3.2vw,3rem);line-height:1.08;max-width:900px}
 .slide.active .cons path{stroke-dashoffset:0;transition-delay:1s}
 .cons circle{fill:#fff;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .6s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 0 2px #d9a8ff)}
 .slide.active .cons circle{transform:scale(1);transition-delay:calc(.6s + var(--k) * .07s)}
+.trio{list-style:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.trio li{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;font-size:.78rem;color:var(--muted);line-height:1.35}
+.ti{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--soft);background:rgba(176,38,255,.12);border:1px solid rgba(217,168,255,.22)}
+.ti svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bund .more{margin-top:10px}
 .csize{display:block;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-bottom:5px;padding-right:56px;white-space:nowrap}
 .badge.alt{background:rgba(14,6,30,.92);border:1px solid rgba(217,168,255,.5);box-shadow:none;color:var(--soft)}
 .bund .name{font:600 1.35rem var(--head);letter-spacing:-.02em;text-transform:uppercase}
@@ -463,6 +498,8 @@ body.on .top,body.on .bottom{opacity:1}
   .stat b{white-space:normal}
   .ibig .stat b{font-size:1.6rem}
   .pril .dots{grid-template-columns:1fr}
+  .aisol{grid-template-columns:1fr 1fr}
+  .mpanel{padding:26px 18px 18px}
   .conv{aspect-ratio:200/95}
   .vic{width:34px;height:34px;left:38%}
   .vlab{font-size:.58rem;white-space:normal;width:72px;right:calc(100% + 7px);line-height:1.25}
@@ -554,15 +591,15 @@ body.on .top,body.on .bottom{opacity:1}
     <h2 class="rv">Svaka usluga ima svoj paket.</h2>
     <p class="lead rv">Klijent uzima samo ono što mu treba, a kasnije dodaje ostalo. Tako svaki klijent može da raste sa nama.</p>
     <div class="svc5">
-      <div class="card rv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span>
+      <div class="card rv clickable" id="webCard" role="button" tabindex="0" title="Pogledaj tri paketa"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span>
         <h3>Web sajt</h3><div class="price"><small>od</small><b class="num" data-k="w.crux"></b></div><span class="per">jednokratno · 3 paketa</span>
-        <ul class="inc"><li>Dizajn i izrada po mjeri</li><li>Paketi Crux, Orion i Hydra</li><li>Za telefon, tablet i računar</li></ul></div>
-      <div class="card rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span>
+        <ul class="inc"><li>Dizajn i izrada po mjeri</li><li>Paketi Crux, Orion i Hydra</li><li>Za telefon, tablet i računar</li></ul><span class="more">Pogledaj pakete →</span></div>
+      <div class="card rv clickable" id="mkCard" role="button" tabindex="0" title="Pogledaj tri paketa"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span>
         <h3>Digitalni marketing</h3><div class="price"><small>od</small><b class="num" data-k="c.marketing"></b></div><span class="per">mjesečno</span>
-        <ul class="inc"><li>Vođenje društvenih mreža</li><li>Plan i izrada sadržaja</li><li>Mjesečni izvještaj</li></ul></div>
-      <div class="card rv"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></span>
-        <h3>Plaćene kampanje</h3><div class="price"><small>od</small><b class="num" data-k="c.kampanje"></b></div><span class="per">mjesečno + budžet</span>
-        <ul class="inc"><li>Meta i Google oglasi</li><li>Ciljanje prave publike</li><li>Praćenje upita</li></ul></div>
+        <ul class="inc"><li>Vođenje društvenih mreža</li><li>Objave, storiji i Reels</li><li>Meta i Google oglasi</li></ul><span class="more">Pogledaj pakete →</span></div>
+      <div class="card rv clickable" id="aiCard" role="button" tabindex="0" title="Pogledaj AI usluge"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="m12 9.2.8 1.9 2 .9-2 .9-.8 1.9-.8-1.9-2-.9 2-.9z"/></svg></span>
+        <h3>AI sistemi</h3><div class="price"><small>od</small><b class="num" data-k="aip.min"></b></div><span class="per">+ od <span class="num" data-k="aip.min.mj"></span> mjesečno</span>
+        <ul class="inc"><li>AI recepcija i chatbot 24/7</li><li>AI asistenti i prodajni agenti</li><li>Automatizacija poslovanja</li></ul><span class="more">Pogledaj pakete →</span></div>
       <div class="card rv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span>
         <h3>Hosting i domen</h3><div class="price"><small>od</small><b class="num" data-k="c.hosting"></b></div><span class="per">godišnje</span>
         <ul class="inc"><li>Domen (npr. .me)</li><li>Brz hosting i SSL</li><li>Podrška i održavanje</li></ul></div>
@@ -600,22 +637,23 @@ body.on .top,body.on .bottom{opacity:1}
       <div>
         <p class="eyebrow rv">04 · AI sistemi</p>
         <h2 class="rv">AI koji radi za firmu <span class="grad">24 sata</span> dnevno.</h2>
-        <p class="lead rv">Firma ne propušta nijedan poziv, poruku ni upit, ni noću ni vikendom. Klijent plaća postavljanje jednom, a zatim mjesečnu pretplatu.</p>
+        <p class="lead rv">Firma ne propušta nijedan poziv ni poruku, ni noću ni vikendom. Klijent plaća implementaciju jednom, pa mjesečnu pretplatu.</p>
         <ul class="ailist">
           <li class="rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a3.5 3.5 0 0 1-3.5 2.5H13"/></svg></span>
-            <div><h3>AI recepcija</h3><p>Odgovara na pozive i poruke, zakazuje termine i prima rezervacije.</p></div>
+            <div><h3>AI recepcija</h3><p>Odgovara na telefonske pozive 24/7 prirodnim glasom, na više jezika, i zakazuje termine.</p></div>
             <div class="aip"><b><small>od</small> <span class="num" data-k="ai.rec.p"></span></b><span>+ <span class="num" data-k="ai.rec.m"></span> / mj</span></div></li>
           <li class="rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5A8 8 0 1 1 21 12z"/><path d="m12 8.5.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></span>
-            <div><h3>AI asistent</h3><p>Na sajtu, Instagramu, Viberu i WhatsAppu: odgovara na pitanja i šalje upite vlasniku.</p></div>
+            <div><h3>AI chatbot za sajt</h3><p>Odgovara posjetiocima, predstavlja usluge i cijene i prikuplja kontakte kupaca.</p></div>
             <div class="aip"><b><small>od</small> <span class="num" data-k="ai.asi.p"></span></b><span>+ <span class="num" data-k="ai.asi.m"></span> / mj</span></div></li>
           <li class="rv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M10 10h4v4h-4z"/></svg></span>
-            <div><h3>AI sistemi po mjeri</h3><p>Automatske poruke, podsjetnici, ponude i izvještaji, povezani sa kalendarom i tabelama.</p></div>
+            <div><h3>AI automatizacija</h3><p>Prodaja, administracija i marketing: ponude, podsjetnici, CRM i izvještaji bez ručnog rada.</p></div>
             <div class="aip"><b><small>od</small> <span class="num" data-k="ai.sis.p"></span></b><span>+ <span class="num" data-k="ai.sis.m"></span> / mj</span></div></li>
         </ul>
+        <p class="aimore rv">Još: AI lični asistent · AI prodajni agent · AI za nekretnine · AI za hotele i restorane · interni AI</p>
       </div>
       <div class="rv">
         <div class="phone" id="chat">
-          <div class="phead"><span class="av"><svg><use href="#star"/></svg></span><div><b>AI recepcija · Restoran</b><span>● online 24/7</span></div></div>
+          <div class="phead"><span class="av"><svg><use href="#star"/></svg></span><div><b>AI asistent · Restoran</b><span>● online 24/7</span></div></div>
           <div class="msgs">
             <div class="msg u">Dobro veče, imate li slobodan sto za 4 osobe večeras u 20h?</div>
             <div class="msg a">Dobro veče! Imamo slobodan sto za 4 osobe u 20:00. Na koje ime da rezervišem?</div>
@@ -624,42 +662,44 @@ body.on .top,body.on .bottom{opacity:1}
             <div class="typing"><i></i><i></i><i></i></div>
           </div>
         </div>
-        <p class="pcap">Primjer razgovora sa AI recepcijom</p>
+        <p class="pcap">Primjer razgovora sa AI asistentom</p>
       </div>
     </div>
   </section>
 
-  <!-- 4 · ZBIRNI PAKETI: imena po sazvježđima, od najmanjeg do najvećeg -->
+  <!-- 4 · PAKETI KOMPLETNIH USLUGA: imena po sazvježđima, od najmanjeg do najvećeg.
+       Klik na paket otvara detalje (web, marketing, AI). -->
   <section class="slide tight" data-in="Ponuda">
     <p class="eyebrow rv">05 · Paketi</p>
-    <h2 class="rv">Paketi nose imena sazvježđa.</h2>
-    <p class="lead rv" style="max-width:none">Što je sazvježđe veće, to je paket veći. Ušteda je u odnosu na iste usluge kupljene pojedinačno, za prvu godinu.</p>
+    <h2 class="rv">Kompletne usluge u jednom paketu.</h2>
+    <p class="lead rv" style="max-width:none">Web, digitalni marketing i AI u svakom paketu. Što je sazvježđe veće, to je paket veći. Klikni paket za sve detalje.</p>
     <div class="bund">
-      <div class="card rv"><svg class="cons" viewBox="0 0 70 40"><path pathLength="1" d="M24 3L24 37M10 17L38 21"/><circle cx="24" cy="3" r="1.5" style="--k:0"/><circle cx="24" cy="37" r="1.5" style="--k:1"/><circle cx="10" cy="17" r="1.5" style="--k:2"/><circle cx="38" cy="21" r="1.5" style="--k:3"/><circle cx="30" cy="27" r="1.5" style="--k:4"/></svg>
-        <span class="csize">Najmanje sazvježđe</span><div class="name">Crux</div><div class="tagl">Početak i prvi koraci</div>
-        <div class="price"><b class="num" data-k="p.crux.jednokratno"></b></div><div class="plus">jednokratno</div>
-        <span class="save">Ušteda <b class="num" data-k="s.crux"></b></span>
-        <ul class="chk"><li>Sajt nivoa Crux</li><li>Hosting i domen</li><li class="no">Digitalni marketing i izvještaj</li><li class="no">Plaćene kampanje i strategija</li><li class="no">AI asistent 24/7</li><li class="no">AI recepcija</li><li class="no">AI sistemi po mjeri</li></ul>
+      <div class="card rv clickable pkc" data-pk="crux" role="button" tabindex="0" title="Detalji paketa Crux"><svg class="cons" viewBox="0 0 70 40"><path pathLength="1" d="M24 3L24 37M10 17L38 21"/><circle cx="24" cy="3" r="1.5" style="--k:0"/><circle cx="24" cy="37" r="1.5" style="--k:1"/><circle cx="10" cy="17" r="1.5" style="--k:2"/><circle cx="38" cy="21" r="1.5" style="--k:3"/><circle cx="30" cy="27" r="1.5" style="--k:4"/></svg>
+        <span class="csize">Najmanje sazvježđe · Basic</span><div class="name">Crux</div><div class="tagl">Prvi profesionalni koraci u digitalnom svijetu.</div>
+        <div class="price"><b class="num" data-k="p.crux.jednokratno"></b></div><div class="plus">+ <b class="num" data-k="p.crux.mjesecno"></b> mjesečno</div>
+        <ul class="trio"><li><span class="ti"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span>Prezentacioni sajt, SEO, domen i hosting</li><li><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span>Profili, osnovni sadržaj i kampanje</li><li><span class="ti"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="m12 9.2.8 1.9 2 .9-2 .9-.8 1.9-.8-1.9-2-.9 2-.9z"/></svg></span>AI chatbot i automatski odgovori</li></ul>
+        <span class="more">Detalji paketa →</span>
       </div>
-      <div class="card rv"><span class="badge alt">Naš potpis</span><svg class="cons" viewBox="0 0 70 40"><path pathLength="1" d="M35 3L26 9M35 3L44 11M26 9L31 21M44 11L39 19M31 21L35 20L39 19M31 21L28 36M39 19L45 34"/><circle cx="35" cy="3" r="1.5" style="--k:0"/><circle cx="26" cy="9" r="1.5" style="--k:1"/><circle cx="44" cy="11" r="1.5" style="--k:2"/><circle cx="31" cy="21" r="1.5" style="--k:3"/><circle cx="35" cy="20" r="1.5" style="--k:4"/><circle cx="39" cy="19" r="1.5" style="--k:5"/><circle cx="28" cy="36" r="1.5" style="--k:6"/><circle cx="45" cy="34" r="1.5" style="--k:7"/></svg>
-        <span class="csize">Sazvježđe Bellatrix</span><div class="name">Orion</div><div class="tagl">Direktna veza sa Bellatrix identitetom</div>
+      <div class="card rv clickable pkc" data-pk="orion" role="button" tabindex="0" title="Detalji paketa Orion"><span class="badge alt">Naš potpis</span><svg class="cons" viewBox="0 0 70 40"><path pathLength="1" d="M35 3L26 9M35 3L44 11M26 9L31 21M44 11L39 19M31 21L35 20L39 19M31 21L28 36M39 19L45 34"/><circle cx="35" cy="3" r="1.5" style="--k:0"/><circle cx="26" cy="9" r="1.5" style="--k:1"/><circle cx="44" cy="11" r="1.5" style="--k:2"/><circle cx="31" cy="21" r="1.5" style="--k:3"/><circle cx="35" cy="20" r="1.5" style="--k:4"/><circle cx="39" cy="19" r="1.5" style="--k:5"/><circle cx="28" cy="36" r="1.5" style="--k:6"/><circle cx="45" cy="34" r="1.5" style="--k:7"/></svg>
+        <span class="csize">Sazvježđe Bellatrix · Starter</span><div class="name">Orion</div><div class="tagl">Profesionalno prisustvo, aktivniji marketing i osnovna automatizacija.</div>
         <div class="price"><b class="num" data-k="p.orion.jednokratno"></b></div><div class="plus">+ <b class="num" data-k="p.orion.mjesecno"></b> mjesečno</div>
-        <span class="save">Ušteda <b class="num" data-k="s.orion"></b></span>
-        <ul class="chk"><li>Sajt nivoa Orion</li><li>Hosting i domen</li><li>Digitalni marketing i izvještaj</li><li class="no">Plaćene kampanje i strategija</li><li class="no">AI asistent 24/7</li><li class="no">AI recepcija</li><li class="no">AI sistemi po mjeri</li></ul>
+        <ul class="trio"><li><span class="ti"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span>Profesionalan sajt, SEO, održavanje</li><li><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span>Vođenje mreža, sadržaj, Meta kampanje</li><li><span class="ti"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="m12 9.2.8 1.9 2 .9-2 .9-.8 1.9-.8-1.9-2-.9 2-.9z"/></svg></span>Napredniji chatbot i automatizacija upita</li></ul>
+        <span class="more">Detalji paketa →</span>
       </div>
-      <div class="card rv"><svg class="cons" viewBox="0 0 70 40"><path pathLength="1" d="M3 7L13 10L22 13L30 18L32 30L46 33L48 20L30 18"/><circle cx="3" cy="7" r="1.5" style="--k:0"/><circle cx="13" cy="10" r="1.5" style="--k:1"/><circle cx="22" cy="13" r="1.5" style="--k:2"/><circle cx="30" cy="18" r="1.5" style="--k:3"/><circle cx="32" cy="30" r="1.5" style="--k:4"/><circle cx="46" cy="33" r="1.5" style="--k:5"/><circle cx="48" cy="20" r="1.5" style="--k:6"/></svg>
-        <span class="csize">Treće najveće</span><div class="name">Ursa Major</div><div class="tagl">Rast, stabilnost i prepoznatljivost</div>
+      <div class="card rv clickable pkc" data-pk="ursa" role="button" tabindex="0" title="Detalji paketa Ursa Major"><svg class="cons" viewBox="0 0 70 40"><path pathLength="1" d="M3 7L13 10L22 13L30 18L32 30L46 33L48 20L30 18"/><circle cx="3" cy="7" r="1.5" style="--k:0"/><circle cx="13" cy="10" r="1.5" style="--k:1"/><circle cx="22" cy="13" r="1.5" style="--k:2"/><circle cx="30" cy="18" r="1.5" style="--k:3"/><circle cx="32" cy="30" r="1.5" style="--k:4"/><circle cx="46" cy="33" r="1.5" style="--k:5"/><circle cx="48" cy="20" r="1.5" style="--k:6"/></svg>
+        <span class="csize">Treće najveće · Professional</span><div class="name">Ursa Major</div><div class="tagl">Ozbiljan nastup, stalan priliv klijenata i automatizacija prodaje.</div>
         <div class="price"><b class="num" data-k="p.ursa.jednokratno"></b></div><div class="plus">+ <b class="num" data-k="p.ursa.mjesecno"></b> mjesečno</div>
-        <span class="save">Ušteda <b class="num" data-k="s.ursa"></b></span>
-        <ul class="chk"><li>Sajt nivoa Orion</li><li>Hosting i domen</li><li>Digitalni marketing i izvještaj</li><li>Plaćene kampanje i strategija</li><li>AI asistent 24/7</li><li class="no">AI recepcija</li><li class="no">AI sistemi po mjeri</li></ul>
+        <ul class="trio"><li><span class="ti"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span>Napredni sajt ili platforma, integracije</li><li><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span>Strategija, Meta i Google kampanje</li><li><span class="ti"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="m12 9.2.8 1.9 2 .9-2 .9-.8 1.9-.8-1.9-2-.9 2-.9z"/></svg></span>AI asistent, CRM, automatizacija prodaje</li></ul>
+        <span class="more">Detalji paketa →</span>
       </div>
-      <div class="card hot rv"><span class="badge">Najbrži rast</span><svg class="cons" viewBox="0 0 70 40"><path pathLength="1" d="M2 9L8 5L13 10L21 14L29 12L37 18L45 23L53 21L61 27L68 34"/><circle cx="2" cy="9" r="1.5" style="--k:0"/><circle cx="8" cy="5" r="1.5" style="--k:1"/><circle cx="13" cy="10" r="1.5" style="--k:2"/><circle cx="21" cy="14" r="1.5" style="--k:3"/><circle cx="29" cy="12" r="1.5" style="--k:4"/><circle cx="37" cy="18" r="1.5" style="--k:5"/><circle cx="45" cy="23" r="1.5" style="--k:6"/><circle cx="53" cy="21" r="1.5" style="--k:7"/><circle cx="61" cy="27" r="1.5" style="--k:8"/><circle cx="68" cy="34" r="1.5" style="--k:9"/></svg>
-        <span class="csize">Najveće sazvježđe</span><div class="name">Hydra</div><div class="tagl">Kompletan digitalni ekosistem</div>
+      <div class="card hot rv clickable pkc" data-pk="hydra" role="button" tabindex="0" title="Detalji paketa Hydra"><span class="badge">Kompletan sistem</span><svg class="cons" viewBox="0 0 70 40"><path pathLength="1" d="M2 9L8 5L13 10L21 14L29 12L37 18L45 23L53 21L61 27L68 34"/><circle cx="2" cy="9" r="1.5" style="--k:0"/><circle cx="8" cy="5" r="1.5" style="--k:1"/><circle cx="13" cy="10" r="1.5" style="--k:2"/><circle cx="21" cy="14" r="1.5" style="--k:3"/><circle cx="29" cy="12" r="1.5" style="--k:4"/><circle cx="37" cy="18" r="1.5" style="--k:5"/><circle cx="45" cy="23" r="1.5" style="--k:6"/><circle cx="53" cy="21" r="1.5" style="--k:7"/><circle cx="61" cy="27" r="1.5" style="--k:8"/><circle cx="68" cy="34" r="1.5" style="--k:9"/></svg>
+        <span class="csize">Najveće sazvježđe · Enterprise</span><div class="name">Hydra</div><div class="tagl">Kompletan digitalni sistem i maksimalna automatizacija poslovanja.</div>
         <div class="price"><b class="num" data-k="p.hydra.jednokratno"></b></div><div class="plus">+ <b class="num" data-k="p.hydra.mjesecno"></b> mjesečno</div>
-        <span class="save">Ušteda <b class="num" data-k="s.hydra"></b></span>
-        <ul class="chk"><li>Sajt nivoa Hydra</li><li>Hosting i domen</li><li>Digitalni marketing i izvještaj</li><li>Plaćene kampanje i strategija</li><li>AI asistent 24/7</li><li>AI recepcija</li><li>AI sistemi po mjeri</li></ul>
+        <ul class="trio"><li><span class="ti"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span>Web platforme, e-commerce, softver po mjeri</li><li><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span>Svi kanali, produkcija, rast brenda</li><li><span class="ti"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="m12 9.2.8 1.9 2 .9-2 .9-.8 1.9-.8-1.9-2-.9 2-.9z"/></svg></span>AI glasovni i prodajni agenti, sve automatizovano</li></ul>
+        <span class="more">Detalji paketa →</span>
       </div>
     </div>
+    <p class="note rv">Početna implementacija + mjesečna pretplata. Troškovi platformi, API-ja, poziva i reklama nisu uključeni. Bellatrix: od ideje do kompletnog digitalnog sistema.</p>
   </section>
 
   <!-- 5 · ZAŠTO PAKETI DONOSE VEĆI RAST -->
@@ -762,10 +802,10 @@ body.on .top,body.on .bottom{opacity:1}
       <div class="rv">
         <p class="ltitle">Vrijednost jednog klijenta u prvoj godini</p>
         <div class="ladder">
-          <div class="lad" style="--k:0"><span class="v num" data-k="l.crux"></span><div class="bar" data-bar="crux"></div><span class="n">Crux</span><span class="s">sajt</span></div>
-          <div class="lad" style="--k:1"><span class="v num" data-k="l.orion"></span><div class="bar" data-bar="orion"></div><span class="n">Orion</span><span class="s">+ marketing</span></div>
-          <div class="lad" style="--k:2"><span class="v num" data-k="l.ursa"></span><div class="bar" data-bar="ursa"></div><span class="n">Ursa Major</span><span class="s">+ kampanje i AI</span></div>
-          <div class="lad" style="--k:3"><span class="v num" data-k="l.hydra"></span><div class="bar" data-bar="hydra"></div><span class="n">Hydra</span><span class="s">sve usluge</span></div>
+          <div class="lad" style="--k:0"><span class="v num" data-k="l.crux"></span><div class="bar" data-bar="crux"></div><span class="n">Crux</span><span class="s">Basic</span></div>
+          <div class="lad" style="--k:1"><span class="v num" data-k="l.orion"></span><div class="bar" data-bar="orion"></div><span class="n">Orion</span><span class="s">Starter</span></div>
+          <div class="lad" style="--k:2"><span class="v num" data-k="l.ursa"></span><div class="bar" data-bar="ursa"></div><span class="n">Ursa Major</span><span class="s">Professional</span></div>
+          <div class="lad" style="--k:3"><span class="v num" data-k="l.hydra"></span><div class="bar" data-bar="hydra"></div><span class="n">Hydra</span><span class="s">Enterprise</span></div>
         </div>
         <p class="lcap">Cilj: svaki klijent se penje od Crux-a do Hydre.</p>
       </div>
@@ -780,8 +820,8 @@ body.on .top,body.on .bottom{opacity:1}
       <div class="ctrl rv">
         <p class="ltitle">Novih klijenata mjesečno</p>
         <div class="sl"><label>Crux <b id="vCrux"></b></label><input type="range" id="nCrux" min="0" max="5" step="0.5" value="1"></div>
-        <div class="sl"><label>Orion <b id="vOrion"></b></label><input type="range" id="nOrion" min="0" max="5" step="0.5" value="1"></div>
-        <div class="sl"><label>Ursa Major <b id="vUrsa"></b></label><input type="range" id="nUrsa" min="0" max="5" step="0.5" value="0.5"></div>
+        <div class="sl"><label>Orion <b id="vOrion"></b></label><input type="range" id="nOrion" min="0" max="5" step="0.5" value="0.5"></div>
+        <div class="sl"><label>Ursa Major <b id="vUrsa"></b></label><input type="range" id="nUrsa" min="0" max="3" step="0.5" value="0.5"></div>
         <div class="sl"><label>Hydra <b id="vHydra"></b></label><input type="range" id="nHydra" min="0" max="3" step="0.5" value="0"></div>
         <div class="stats">
           <div class="stat big"><span>Prihod za 12 mjeseci</span><b id="sTotal">0 €</b></div>
@@ -849,7 +889,7 @@ body.on .top,body.on .bottom{opacity:1}
           <div class="stat rv"><span>Izvještaj investitoru</span><b>Svaki mjesec</b></div>
         </div>
         <ul class="dots">
-          <li class="rv">Ulaganje ide direktno u rast: nove klijente, ljude i alate.</li>
+          <li class="rv">Pokriva prvih 12 mjeseci: AI modele i alate, oglase za Bellatrix, kameru i dron za snimanje, opremu i rezervu.</li>
           <li class="rv">Investitor dobija uvid u prihode, klijente i troškove.</li>
         </ul>
       </div>
@@ -883,6 +923,103 @@ body.on .top,body.on .bottom{opacity:1}
   <div class="arrows"><button id="prev" aria-label="Nazad">←</button><button id="next" aria-label="Dalje">→</button></div>
 </div>
 
+<!-- ===== PROZOR: tri paketa web sajta (otvara se klikom na karticu Web sajt) ===== -->
+<div class="modal" id="webModal" aria-hidden="true">
+  <div class="mpanel" role="dialog" aria-label="Paketi web sajta">
+    <button class="mclose" id="mclose" aria-label="Zatvori">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<template id="tplPk_crux">
+  <p class="eyebrow">Paket Crux · Basic</p>
+  <h2>Crux: <span class="num" data-k="p.crux.jednokratno"></span> + <span class="num" data-k="p.crux.mjesecno"></span> mjesečno</h2>
+  <p class="lead" style="max-width:none;margin-top:8px">Prvi profesionalni koraci u digitalnom svijetu. Idealno za: preduzetnici, mali biznisi i novi brendovi.</p>
+  <div class="web3"><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span><h3 style="margin:12px 0 4px">Web dizajn i razvoj</h3><ul class="inc"><li>Izrada prezentacionog web sajta</li><li>Prilagođen telefonu, tabletu i računaru</li><li>Osnovna SEO optimizacija</li><li>Domen i hosting</li><li>Osnovno tehničko održavanje</li></ul></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span><h3 style="margin:12px 0 4px">Digitalni marketing</h3><ul class="inc"><li>Podešavanje poslovnih profila na mrežama</li><li>Osnovni sadržaj za društvene mreže</li><li>Osnovna marketinška strategija</li><li>Podešavanje osnovnih reklamnih kampanja</li></ul></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="m12 9.2.8 1.9 2 .9-2 .9-.8 1.9-.8-1.9-2-.9 2-.9z"/></svg></span><h3 style="margin:12px 0 4px">AI rješenja i automatizacija</h3><ul class="inc"><li>Osnovni AI chatbot za web sajt</li><li>Automatski odgovori na najčešća pitanja</li><li>Osnovno prikupljanje kontakata</li></ul></div></div>
+  <div class="xtra"><p>Cijena je početna implementacija + mjesečna pretplata. Troškovi eksternih platformi, AI servisa, API-ja, poziva i plaćenih reklama nisu uključeni, osim ako ugovorom nije drugačije definisano. Svaki paket se može proširiti.</p></div>
+</template>
+<template id="tplPk_orion">
+  <p class="eyebrow">Paket Orion · Starter</p>
+  <h2>Orion: <span class="num" data-k="p.orion.jednokratno"></span> + <span class="num" data-k="p.orion.mjesecno"></span> mjesečno</h2>
+  <p class="lead" style="max-width:none;margin-top:8px">Profesionalno prisustvo, aktivniji marketing i osnovna automatizacija. Idealno za: firme koje žele profesionalan digitalni nastup.</p>
+  <div class="web3"><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span><h3 style="margin:12px 0 4px">Web dizajn i razvoj</h3><ul class="inc"><li>Izrada profesionalnog web sajta</li><li>Napredniji dizajn i funkcionalnosti po mjeri</li><li>SEO optimizacija</li><li>Domen, hosting i održavanje</li><li>Redovno ažuriranje sadržaja</li></ul></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span><h3 style="margin:12px 0 4px">Digitalni marketing</h3><ul class="inc"><li>Vođenje poslovnih profila na mrežama</li><li>Redovno kreiranje sadržaja</li><li>Upravljanje Meta kampanjama</li><li>Osnovna analiza rezultata oglašavanja</li><li>Planiranje marketinških aktivnosti</li></ul></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="m12 9.2.8 1.9 2 .9-2 .9-.8 1.9-.8-1.9-2-.9 2-.9z"/></svg></span><h3 style="margin:12px 0 4px">AI rješenja i automatizacija</h3><ul class="inc"><li>Napredniji AI chatbot</li><li>Automatizacija komunikacije sa klijentima</li><li>Prikupljanje i organizacija potencijalnih klijenata</li><li>Automatski odgovori na upite</li><li>Osnovne poslovne automatizacije</li></ul></div></div>
+  <div class="xtra"><p>Cijena je početna implementacija + mjesečna pretplata. Troškovi eksternih platformi, AI servisa, API-ja, poziva i plaćenih reklama nisu uključeni, osim ako ugovorom nije drugačije definisano. Svaki paket se može proširiti.</p></div>
+</template>
+<template id="tplPk_ursa">
+  <p class="eyebrow">Paket Ursa Major · Professional</p>
+  <h2>Ursa Major: <span class="num" data-k="p.ursa.jednokratno"></span> + <span class="num" data-k="p.ursa.mjesecno"></span> mjesečno</h2>
+  <p class="lead" style="max-width:none;margin-top:8px">Ozbiljan nastup, stalan priliv klijenata i automatizacija prodaje. Idealno za: firme koje žele rast i automatizaciju prodaje.</p>
+  <div class="web3"><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span><h3 style="margin:12px 0 4px">Web dizajn i razvoj</h3><ul class="inc"><li>Napredni web sajt ili web platforma</li><li>Razvoj funkcionalnosti po mjeri</li><li>Napredna SEO optimizacija</li><li>Integracija eksternih servisa i sistema</li><li>Hosting, domen i tehničko održavanje</li><li>Stalno unapređivanje sajta</li></ul></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span><h3 style="margin:12px 0 4px">Digitalni marketing</h3><ul class="inc"><li>Kompletna digitalna marketinška strategija</li><li>Profesionalno vođenje društvenih mreža</li><li>Sadržaj za sve digitalne kanale</li><li>Meta i Google kampanje</li><li>Analiza i optimizacija kampanja</li><li>Strategija za veću prodaju</li></ul></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="m12 9.2.8 1.9 2 .9-2 .9-.8 1.9-.8-1.9-2-.9 2-.9z"/></svg></span><h3 style="margin:12px 0 4px">AI rješenja i automatizacija</h3><ul class="inc"><li>Napredni AI chatbot i AI asistent</li><li>AI asistent za komunikaciju sa klijentima</li><li>Automatizacija prodajnih procesa</li><li>Povezivanje AI sistema sa CRM-om</li><li>Automatsko praćenje potencijalnih klijenata</li><li>Automatizacija zadataka i obavještenja</li></ul></div></div>
+  <div class="xtra"><p>Cijena je početna implementacija + mjesečna pretplata. Troškovi eksternih platformi, AI servisa, API-ja, poziva i plaćenih reklama nisu uključeni, osim ako ugovorom nije drugačije definisano. Svaki paket se može proširiti.</p></div>
+</template>
+<template id="tplPk_hydra">
+  <p class="eyebrow">Paket Hydra · Enterprise</p>
+  <h2>Hydra: <span class="num" data-k="p.hydra.jednokratno"></span> + <span class="num" data-k="p.hydra.mjesecno"></span> mjesečno</h2>
+  <p class="lead" style="max-width:none;margin-top:8px">Kompletan digitalni sistem i maksimalna automatizacija poslovanja. Idealno za: ozbiljne kompanije koje žele kompletan sistem.</p>
+  <div class="web3"><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span><h3 style="margin:12px 0 4px">Web dizajn i razvoj</h3><ul class="inc"><li>Kompleksne web platforme i aplikacije</li><li>E-commerce sistemi</li><li>Poslovni softver po mjeri</li><li>Napredna SEO strategija</li><li>Integracija poslovnih sistema</li><li>Hosting, domen i stalno održavanje</li><li>Nove funkcionalnosti po potrebi</li></ul></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span><h3 style="margin:12px 0 4px">Digitalni marketing</h3><ul class="inc"><li>Kompletna digitalna marketinška strategija</li><li>Upravljanje svim ključnim kanalima</li><li>Profesionalna produkcija sadržaja</li><li>Meta i Google kampanje</li><li>Napredna analiza i optimizacija</li><li>Strategija rasta i razvoja brenda</li></ul></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="m12 9.2.8 1.9 2 .9-2 .9-.8 1.9-.8-1.9-2-.9 2-.9z"/></svg></span><h3 style="margin:12px 0 4px">AI rješenja i automatizacija</h3><ul class="inc"><li>AI glasovni asistenti i virtuelni recepcioneri</li><li>AI prodajni agenti</li><li>AI asistenti po mjeri kompanije</li><li>Automatizacija internih procesa</li><li>Integracija sa CRM-om i bazama podataka</li><li>Automatizacija prodaje, podrške i administracije</li><li>Kompleksni automatizovani sistemi</li></ul></div></div>
+  <div class="xtra"><p>Cijena je početna implementacija + mjesečna pretplata. Troškovi eksternih platformi, AI servisa, API-ja, poziva i plaćenih reklama nisu uključeni, osim ako ugovorom nije drugačije definisano. Svaki paket se može proširiti.</p></div>
+</template>
+
+<!-- Sadržaj prozora: AI sistemi (cijene u bloku CENE u JavaScriptu) -->
+<template id="tplAi">
+  <p class="eyebrow">AI rješenja i automatizacija</p>
+  <h2>Tri AI paketa</h2>
+  <div class="web3">
+    <div class="card"><span class="csize">01 · AI Starter</span><div class="name">Crux</div>
+      <div class="price"><b class="num" data-k="aip.crux"></b></div><span class="per">implementacija + <span class="num" data-k="aip.crux.mj"></span> mjesečno</span>
+      <ul class="inc"><li>AI chatbot na web sajtu</li><li>Automatsko odgovaranje na pitanja</li><li>Baza znanja firme</li><li>Prikupljanje kontakata</li><li>Osnovne automatizacije</li></ul>
+      <p class="ideal">Idealno za: firme koje žele brže odgovore klijentima.</p></div>
+    <div class="card"><span class="badge alt">Naš potpis</span><span class="csize">02 · AI Business</span><div class="name">Orion</div>
+      <div class="price"><b class="num" data-k="aip.orion"></b></div><span class="per">implementacija + <span class="num" data-k="aip.orion.mj"></span> mjesečno</span>
+      <ul class="inc"><li><b>Sve iz Crux-a, plus:</b></li><li>AI telefonska recepcija</li><li>Zakazivanje, povezan kalendar</li><li>WhatsApp integracija</li><li>Automatizacija upita, po mjeri firme</li></ul>
+      <p class="ideal">Idealno za: hotele, restorane, klinike i servise.</p></div>
+    <div class="card hot"><span class="badge">Premium</span><span class="csize">03 · AI Enterprise</span><div class="name">Hydra</div>
+      <div class="price"><b class="num" data-k="aip.hydra"></b></div><span class="per">implementacija + <span class="num" data-k="aip.hydra.mj"></span> mjesečno</span>
+      <ul class="inc"><li><b>Sve iz Orion-a, plus:</b></li><li>Napredni AI agenti i prodajni asistenti</li><li>Više poslovnih automatizacija</li><li>CRM integracije, interna AI baza znanja</li><li>Više kanala, workflow po mjeri</li></ul>
+      <p class="ideal">Idealno za: veće firme i poslovne sisteme.</p></div>
+  </div>
+  <p class="ltitle" style="margin-top:18px">Pojedinačna AI rješenja</p>
+  <div class="aisol">
+    <div><b>AI recepcija</b><span>od 300 € + 99 €/mj</span></div>
+    <div><b>AI chatbot za sajt</b><span>od 150 € + 49 €/mj</span></div>
+    <div><b>AI lični asistent</b><span>od 250 € + 79 €/mj</span></div>
+    <div><b>AI automatizacija</b><span>od 200 € + od 50 €/mj</span></div>
+    <div><b>AI prodajni agent</b><span>od 400 € + 150 €/mj</span></div>
+    <div><b>AI za nekretnine</b><span>od 300 € + 99 €/mj</span></div>
+    <div><b>AI za hotele i restorane</b><span>od 300 € + 99 €/mj</span></div>
+    <div><b>Interni AI asistent</b><span>od 500 € + 150 €/mj</span></div>
+  </div>
+  <div class="xtra">
+    <p><b>Za koga:</b> hoteli · restorani · auto-servisi · nekretnine · klinike · stomatolozi · rent a car · advokati · online prodavnice · teretane · građevinske firme · turističke agencije</p>
+    <p><b>Tehnologije:</b> OpenAI · ElevenLabs · Retell AI · Vapi · n8n · Lindy AI · Tidio. Troškovi platformi, API-ja i poziva zavise od obima korišćenja i obračunavaju se posebno ili kroz mjesečni paket.</p>
+  </div>
+</template>
+
+<!-- Sadržaj prozora: paketi digitalnog marketinga (cijene u bloku MARKETING u JavaScriptu) -->
+<template id="tplMk">
+  <p class="eyebrow">Digitalni marketing</p>
+  <h2>Tri paketa za digitalni marketing</h2>
+  <div class="web3">
+    <div class="card"><span class="csize">01 · Osnovni</span><div class="name">Crux</div>
+      <div class="price"><b class="num" data-k="mk.crux"></b></div><span class="per">mjesečno</span>
+      <ul class="inc"><li>Instagram i Facebook profil</li><li>8 objava i 8–10 storija mjesečno</li><li>Grafički dizajn objava</li><li>Opisi i marketinški tekstovi</li><li>Osnovna strategija sadržaja</li><li>Planiranje i zakazivanje objava</li><li>Mjesečni izvještaj</li></ul>
+      <p class="ideal">Idealno za: mala i srednja preduzeća koja grade prisustvo na mrežama.</p></div>
+    <div class="card"><span class="badge alt">Naš potpis</span><span class="csize">02 · Napredni</span><div class="name">Orion</div>
+      <div class="price"><b class="num" data-k="mk.orion"></b></div><span class="per">mjesečno</span>
+      <ul class="inc"><li><b>Sve iz Crux-a, plus:</b></li><li>12–16 objava i 12–15 storija</li><li>4 Reels videa mjesečno</li><li>Profesionalni dizajn i reklamni vizuali</li><li>Meta Ads: podešavanje i optimizacija</li><li>Praćenje rezultata oglašavanja</li><li>Mjesečna analiza i izvještaj</li></ul>
+      <p class="ideal">Idealno za: firme koje žele više vidljivosti i stalan priliv klijenata.</p></div>
+    <div class="card hot"><span class="badge">Premium</span><span class="csize">03 · Premium</span><div class="name">Hydra</div>
+      <div class="price"><b class="num" data-k="mk.hydra"></b></div><span class="per">mjesečno</span>
+      <ul class="inc"><li><b>Sve iz Orion-a, plus:</b></li><li>20 objava i 20+ storija</li><li>8 Reels videa mjesečno</li><li>Instagram, Facebook i TikTok</li><li>Meta i Google Ads, remarketing</li><li>Strategija, analiza konkurencije i tržišta</li><li>Stalna optimizacija, detaljan izvještaj</li></ul>
+      <p class="ideal">Idealno za: firme koje ozbiljno razvijaju brend i prodaju.</p></div>
+  </div>
+  <div class="xtra">
+    <p><b>Dodatne usluge:</b> dodatni Reels video 25–50 € · dodatna grafička objava 10–20 € · postavljanje Google Ads kampanje 80–150 € · postavljanje Meta Ads kampanje 50–100 € · SEO 150–300 €/mj · email marketing 100–200 €/mj · marketinška strategija 100–200 €</p>
+    <p>Budžet za oglase (Meta, Google, TikTok) nije uključen: klijent ga određuje i plaća direktno platformama. Fotografisanje, snimanje na lokaciji i složenija video produkcija ugovaraju se posebno.</p>
+    <p class="slogan">Bellatrix: od ideje do digitalnog uspjeha.</p>
+  </div>
+</template>
+
 <!-- ===== UVOD ===== -->
 <div class="intro" id="intro">
   <div class="sw"><div class="flare"></div><svg class="bigstar"><use href="#star"/></svg></div>
@@ -903,30 +1040,43 @@ const WEB = {
   orion: 888,    // napredni: do 15 stranica, CMS, blog, napredni SEO
   hydra: 1368    // premium: web aplikacije, prodavnice, plaćanje, rezervacije
 };
+// Digitalni marketing: tri mjesečna paketa, imena po sazvježđima kao i ostali paketi
+const MARKETING = {
+  crux:  199,   // osnovni: Instagram i Facebook, 8 objava
+  orion: 349,   // napredni: + Reels, Meta Ads
+  hydra: 549    // premium: + TikTok, Google Ads, remarketing, strategija
+};
+// AI paketi (implementacija od–do + mjesečna pretplata od–do), imena po sazvježđima
+const AI_PAKETI = {
+  crux:  { od: 149, do: 299,  mjOd: 39,  mjDo: 79  },   // AI Starter: chatbot, baza znanja, osnovne automatizacije
+  orion: { od: 399, do: 699,  mjOd: 99,  mjDo: 199 },   // AI Business: telefonska recepcija, kalendar, WhatsApp
+  hydra: { od: 999, do: 2999, mjOd: 249, mjDo: 599 }    // AI Enterprise: AI agenti, prodaja, CRM, workflow
+};
 const CENE = {
-  marketing:   250,   // Digitalni marketing, mjesečno
+  marketing:   MARKETING.crux,    // Digitalni marketing, najmanji paket (mjesečno)
   kampanje:    200,   // Plaćene kampanje, mjesečno (bez budžeta za reklame)
   hosting:     90,    // Hosting i domen, godišnje
   // AI usluge: postavljanje (jednokratno) + mjesečna pretplata
-  ai_recepcija: { postavljanje: 400, mjesecno: 129 },  // AI recepcija (pozivi, poruke, rezervacije)
-  ai_asistent:  { postavljanje: 300, mjesecno: 79  },  // AI asistent (sajt, Instagram, Viber, WhatsApp)
-  ai_sistemi:   { postavljanje: 600, mjesecno: 99  }   // AI sistemi po mjeri (automatizacija)
+  ai_recepcija: { postavljanje: 300, mjesecno: 99 },   // AI recepcija: telefon 24/7 (300–700 € + 99–249 €/mj)
+  ai_asistent:  { postavljanje: 150, mjesecno: 49 },   // AI chatbot za sajt (150–350 € + 49–99 €/mj)
+  ai_sistemi:   { postavljanje: 200, mjesecno: 50 }    // AI automatizacija (od 200 € + od 50 €/mj)
 };
-// Paketi po sazvježđima: od najmanjeg (Crux) do najvećeg (Hydra)
+// Paketi kompletnih usluga (web + marketing + AI): početna implementacija + mjesečna pretplata
 const PAKETI = {
-  crux:  { jednokratno: 369,  mjesecno: 0   },  // sajt Crux + hosting i domen prve godine
-  orion: { jednokratno: 888,  mjesecno: 210 },  // sajt Orion + digitalni marketing + mjesečni izvještaj
-  ursa:  { jednokratno: 888,  mjesecno: 420 },  // sajt Orion + marketing + plaćene kampanje + AI asistent + strategija
-  hydra: { jednokratno: 1368, mjesecno: 590 }   // sajt Hydra + sve usluge + AI recepcija + AI sistemi po mjeri
+  crux:  { jednokratno: 790,  mjesecno: 299  },  // Basic: prezentacioni sajt + osnovni marketing + osnovni AI chatbot
+  orion: { jednokratno: 1490, mjesecno: 499  },  // Starter: profesionalan sajt + vođenje mreža i Meta kampanje + napredniji chatbot
+  ursa:  { jednokratno: 2990, mjesecno: 899  },  // Professional: web platforma + Meta i Google + AI asistent, CRM
+  hydra: { jednokratno: 5990, mjesecno: 1499 }   // Enterprise: kompleksne platforme + svi kanali + AI glasovni i prodajni agenti
 };
 const INVESTICIJA = {
-  iznos: null,   // npr. 10000 (dok je null, piše "XXXX €")
+  iznos: 29000,  // proračun za prvih 12 mjeseci (softver, AI, oglasi, oprema, kamera i dron, rezerva); null = "XXXX €"
   udio:  null,   // procenat dobiti za investitora, npr. 20 (dok je null, piše "XX %")
-  namjena: [     // PRIMJER raspodjele, zbir 100
-    ['Marketing Bellatrix-a', 40, '#b026ff'],
-    ['Saradnici', 30, '#7c3aed'],
-    ['Oprema i softver', 20, '#d9a8ff'],
-    ['Rezerva', 10, 'rgba(255,255,255,.35)']
+  namjena: [     // raspodjela u procentima, zbir 100 (detalji: Claude Max x2, Higgsfield Ultra, API, n8n, GoHighLevel...)
+    ['AI modeli i automatizacija', 35, '#b026ff'],
+    ['Oprema, kamera, dron i firma', 21, '#5b21b6'],
+    ['Oglasi za Bellatrix', 21, '#7c3aed'],
+    ['Web i marketing alati', 14, '#d9a8ff'],
+    ['Rezerva', 9, 'rgba(255,255,255,.35)']
   ]
 };
 
@@ -952,12 +1102,15 @@ const ai1 = a => CENE[a].postavljanje + 12 * CENE[a].mjesecno;          // AI us
 const alone = {                                                          // iste usluge kupljene pojedinačno, prva godina
   crux:  site('crux'),
   orion: site('orion') + 12 * CENE.marketing,
-  ursa:  site('orion') + 12 * (CENE.marketing + CENE.kampanje) + ai1('ai_asistent'),
-  hydra: site('hydra') + 12 * (CENE.marketing + CENE.kampanje) + ai1('ai_asistent') + ai1('ai_recepcija') + ai1('ai_sistemi')
+  ursa:  site('orion') + 12 * MARKETING.orion + ai1('ai_asistent'),
+  hydra: site('hydra') + 12 * MARKETING.hydra + ai1('ai_asistent') + ai1('ai_recepcija') + ai1('ai_sistemi')
 };
+const rng = (a, b) => NF.format(a) + '–' + NF.format(b) + ' €';
 const VAL = {
+  ...Object.fromEntries(Object.keys(AI_PAKETI).flatMap(k => [['aip.' + k, [AI_PAKETI[k], q => rng(q.od, q.do)]], ['aip.' + k + '.mj', [AI_PAKETI[k], q => rng(q.mjOd, q.mjDo)]]])),
+  'aip.min':[AI_PAKETI.crux.od, eur], 'aip.min.mj':[AI_PAKETI.crux.mjOd, eur],
   ...Object.fromEntries(Object.keys(PAKETI).flatMap(k => [['p.' + k + '.jednokratno', [PAKETI[k].jednokratno, eur]], ['p.' + k + '.mjesecno', [PAKETI[k].mjesecno, eur]]])),
-  'w.crux':[WEB.crux, eur], 'w.orion':[WEB.orion, eur], 'w.hydra':[WEB.hydra, eur], 'c.marketing':[CENE.marketing, eur],
+  'w.crux':[WEB.crux, eur], 'w.orion':[WEB.orion, eur], 'w.hydra':[WEB.hydra, eur], 'c.marketing':[CENE.marketing, eur], 'mk.crux':[MARKETING.crux, eur], 'mk.orion':[MARKETING.orion, eur], 'mk.hydra':[MARKETING.hydra, eur],
   'c.kampanje':[CENE.kampanje, eur], 'c.hosting':[CENE.hosting, eur],
   's.crux':[save('crux', alone.crux), pct], 's.orion':[save('orion', alone.orion), pct],
   's.ursa':[save('ursa', alone.ursa), pct], 's.hydra':[save('hydra', alone.hydra), pct],
@@ -1355,7 +1508,38 @@ function renderPlanet(dt){
   } else if (drawn){ gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); drawn = false; }
 }
 
-/* razgovor sa AI recepcijom (slajd AI sistemi) */
+/* prozor sa tri paketa web sajta */
+const webModal = $('#webModal'), modalBody = $('#modalBody');
+const TPL = {
+  web: '<p class="eyebrow">Web sajt</p><h2>Tri paketa za web sajt</h2><div class="web3">' +
+       $$('.web3 > .card').map(c => { const k = c.cloneNode(true); k.classList.remove('rv'); return k.outerHTML; }).join('') +
+       '</div><p class="addons">' + $('.addons').innerHTML + '</p>',
+  mk: $('#tplMk').innerHTML,
+  ai: $('#tplAi').innerHTML,
+  ...Object.fromEntries(Object.keys(PAKETI).map(k => ['pk_' + k, $('#tplPk_' + k).innerHTML]))
+};
+function openModal(kind){
+  modalBody.innerHTML = TPL[kind];
+  $$('.web3 > .card', modalBody).forEach((c, j) => c.style.setProperty('--j', j));
+  $$('.num[data-k]', modalBody).forEach(el => { const v = VAL[el.dataset.k]; if (v) el.textContent = v[0] == null ? (v[2] || 'XXX €') : v[1](v[0]); });
+  void webModal.offsetWidth; webModal.classList.add('open'); webModal.setAttribute('aria-hidden', 'false'); webModal.querySelector('.mpanel').scrollTop = 0; sfx.msg();
+}
+const openWeb = () => openModal('web');
+const closeWeb = () => { webModal.classList.remove('open'); webModal.setAttribute('aria-hidden', 'true'); };
+$('#webCard').addEventListener('click', e => { e.stopPropagation(); openWeb(); });
+$('#webCard').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); openWeb(); } });
+$('#mkCard').addEventListener('click', e => { e.stopPropagation(); openModal('mk'); });
+$('#aiCard').addEventListener('click', e => { e.stopPropagation(); openModal('ai'); });
+$$('.pkc').forEach(c => {
+  c.addEventListener('click', e => { e.stopPropagation(); openModal('pk_' + c.dataset.pk); });
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); openModal('pk_' + c.dataset.pk); } });
+});
+$('#aiCard').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); openModal('ai'); } });
+$('#mkCard').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); openModal('mk'); } });
+$('#mclose').addEventListener('click', e => { e.stopPropagation(); closeWeb(); });
+webModal.addEventListener('click', e => { e.stopPropagation(); if (e.target === webModal) closeWeb(); });
+
+/* razgovor sa AI asistentom (slajd AI sistemi) */
 const chat = $('#chat'), chatMsgs = $$('.msg', chat), typing = $('.typing', chat);
 let chatT = [];
 function runChat(play){
@@ -1380,6 +1564,7 @@ const menuBtns = $$('#menu button'), bar = $('#bar'), count = $('#count'), deckE
 function show(n, sound = true){
   n = Math.max(0, Math.min(slides.length - 1, n));
   if (n === cur) return;
+  closeWeb();
   slides.forEach((s, k) => s.classList.toggle('active', k === n));
   cur = n; placeOnEnter();
   if (sound) sfx.click();
@@ -1416,6 +1601,7 @@ function toggleSound(){
 snd.addEventListener('click', e => { e.stopPropagation(); toggleSound(); });
 addEventListener('keydown', e => {
   if (!started){ if (['Enter', ' ', 'ArrowRight'].includes(e.key)){ e.preventDefault(); begin(); } return; }
+  if (webModal.classList.contains('open')){ if (e.key === 'Escape') closeWeb(); return; }   // dok je prozor otvoren, strelice ne mijenjaju slajd
   if (e.target.matches && e.target.matches('input')) return;      // klizač koristi strelice
   const k = e.key;
   if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(k)){ e.preventDefault(); next(); }
@@ -1427,7 +1613,7 @@ addEventListener('keydown', e => {
 });
 let sx = 0;
 addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive:true });
-addEventListener('touchend', e => { if (!started || (e.target.matches && e.target.matches('input'))) return; const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 60) d < 0 ? next() : prev(); });
+addEventListener('touchend', e => { if (!started || webModal.classList.contains('open') || (e.target.matches && e.target.matches('input'))) return; const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 60) d < 0 ? next() : prev(); });
 
 const intro = $('#intro');
 function begin(){
