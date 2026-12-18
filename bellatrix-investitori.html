@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellatrix · Prezentacija za investitore</title>
+<!--
+  ============================================================
+   BELLATRIX · prezentacija za investitore
+  ============================================================
+   Komande:
+     klik / → / razmak     sljedeći slajd
+     ←                     prethodni slajd
+     M                     zvuk uključi / isključi
+     F                     preko cijelog ekrana
+
+   ŠTA DA MIJENJAŠ U VS CODE-U
+     • CIJENE I INVESTICIJA: na početku <script> taga, blokovi
+       WEB (tri paketa sajta), CENE (i AI usluge), PAKETI i INVESTICIJA. Upišeš broj jednom, a kartice,
+       paketi, ušteda, vrijednost klijenta i proračun se sami preračunaju.
+     • MUZIKA I ANIMACIJE: zajednička "energija" raste polako od prvog
+       do zadnjeg slajda (funkcija energijaSlajda u JavaScriptu). Muzika počinje
+       lagano, pa neprimjetno dobija arpeggio, bas, ritam i melodiju. Pozadina
+       prati isto: zvijezde počinju da teku, sjaj diše u ritmu.
+     • PLANETA: data-planet="slot" ili "horizon", data-fill = veličina planete.
+     • Tekst: svaki slajd je jedan <section class="slide">.
+   Planeta je isti WebGL shader kao na sajtu. Muzika se pravi kodom.
+  ============================================================
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<style>
+/* =========================================================
+   1. BOJE I OSNOVA (iste kao na sajtu)
+   ========================================================= */
+:root{
+  --bg:#05020c; --violet:#b026ff; --violet2:#7c3aed; --soft:#d9a8ff;
+  --muted:rgba(255,255,255,.62); --dim:rgba(255,255,255,.4);
+  --line:rgba(255,255,255,.1); --glass:rgba(255,255,255,.04);
+  --head:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;color:#fff;font-family:var(--body);-webkit-font-smoothing:antialiased}
+body{background:
+  radial-gradient(ellipse 55% 50% at 72% 42%,rgba(124,58,237,.12),transparent 70%),
+  radial-gradient(ellipse 50% 40% at 12% 88%,rgba(176,38,255,.06),transparent 70%),var(--bg)}
+a{color:inherit}
+::selection{background:rgba(176,38,255,.5)}
+
+/* =========================================================
+   2. SVEMIR: maglina, zvijezde, planeta
+   ========================================================= */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+#planet{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.nebula{position:fixed;inset:-12%;z-index:0;pointer-events:none;opacity:.35;will-change:transform,opacity;
+  background:radial-gradient(ellipse 42% 38% at 50% 47%,rgba(124,58,237,.24),transparent 70%),
+             radial-gradient(ellipse 38% 34% at 76% 72%,rgba(176,38,255,.11),transparent 70%),
+             radial-gradient(ellipse 36% 32% at 22% 24%,rgba(217,168,255,.07),transparent 70%)}
+.backword{position:fixed;left:50%;top:47%;z-index:1;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;
+  font:600 clamp(5rem,17vw,19rem) var(--head);letter-spacing:.06em;padding-left:.06em;color:transparent;
+  -webkit-text-stroke:1px rgba(217,168,255,.13);opacity:0;transition:opacity 1.8s ease,letter-spacing 3s cubic-bezier(.2,.7,.2,1)}
+body.hero-on .backword{opacity:1;letter-spacing:.16em;padding-left:.16em}
+.planet-css{position:fixed;left:0;top:0;width:200px;height:200px;margin:-100px 0 0 -100px;z-index:3;pointer-events:none;border-radius:50%;display:none;opacity:0;
+  background:radial-gradient(circle at 30% 26%,#f3dcff 0,#c56bff 18%,#8a2be2 42%,#3d0f78 68%,#14042a 88%);
+  box-shadow:0 0 60px rgba(176,38,255,.4),inset -18px -22px 50px rgba(5,1,15,.8),inset 6px 8px 30px rgba(232,198,255,.2)}
+
+/* =========================================================
+   3. SLAJDOVI I ULAZAK ELEMENATA
+   ========================================================= */
+.deck{position:fixed;inset:0;z-index:5}
+.slide{position:absolute;inset:0;padding:108px 8vw 96px;display:flex;flex-direction:column;justify-content:center;
+  opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s}
+.slide.active{opacity:1;visibility:visible}
+/* --spd i --en postavlja JavaScript: kasniji slajdovi ulaze življe */
+.deck{--spd:1;--en:.12}
+.rv{opacity:0;transform:translateY(calc(16px + 24px * var(--en)));filter:blur(6px);
+  transition:opacity calc(.9s * var(--spd)) ease,transform calc(1.1s * var(--spd)) cubic-bezier(.2,.7,.2,1),filter calc(.9s * var(--spd))}
+.slide.active .rv{opacity:1;transform:none;filter:none;transition-delay:calc((.2s + var(--i) * .08s) * var(--spd))}
+.ln{display:block}
+.ln>span{display:inline-block;opacity:0;transform:translateY(60%);clip-path:inset(0 0 100% 0);
+  transition:transform 1.1s cubic-bezier(.2,.8,.2,1),clip-path 1.1s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.slide.active .ln>span{opacity:1;transform:none;clip-path:inset(-40% -20% -40% -20%);transition-delay:calc(.25s + var(--l) * .12s)}
+
+/* =========================================================
+   4. TIPOGRAFIJA, DUGMAD, KARTICE
+   ========================================================= */
+.eyebrow{font-size:12px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--soft);margin-bottom:18px}
+h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:-.03em}
+h1{font-size:clamp(2.6rem,5vw,4.7rem);line-height:1.04}
+h2{font-size:clamp(1.9rem,3.2vw,3rem);line-height:1.08;max-width:900px}
+.grad{background:linear-gradient(120deg,#fff,var(--violet) 55%,var(--soft),#fff);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 60px rgba(176,38,255,.33);animation:shine 8s ease-in-out infinite}
+@keyframes shine{50%{background-position:100% 0}}
+.lead{font-size:clamp(15px,1.3vw,18px);color:var(--muted);line-height:1.65;max-width:560px;margin-top:20px}
+.btns{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:99px;font:500 15px var(--body);color:#fff;text-decoration:none;
+  border:1px solid transparent;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s,color .25s}
+.btn-primary{background:linear-gradient(135deg,var(--violet),var(--violet2));
+  box-shadow:0 0 28px rgba(176,38,255,.4),inset 0 1px rgba(255,255,255,.67),inset 0 -3px 8px rgba(59,10,107,.4)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 44px rgba(176,38,255,.67),inset 0 1px rgba(255,255,255,.8),inset 0 -3px 8px rgba(59,10,107,.4)}
+.btn-ghost{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.07);box-shadow:inset 0 1px rgba(255,255,255,.25)}
+.btn-ghost:hover{background:#fff;color:#000}
+.ic{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--soft);
+  background:rgba(176,38,255,.12);border:1px solid rgba(217,168,255,.25)}
+.ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.card{position:relative;padding:22px;border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));box-shadow:inset 0 1px rgba(255,255,255,.08);
+  transition:border-color .3s,transform .3s,box-shadow .3s}
+.card:hover{border-color:rgba(217,168,255,.45);transform:translateY(-4px);box-shadow:inset 0 1px rgba(255,255,255,.08),0 0 30px rgba(176,38,255,.15)}
+.card.hot{border-color:rgba(217,168,255,.55);background:linear-gradient(180deg,rgba(176,38,255,.17),rgba(124,58,237,.05));
+  box-shadow:0 0 50px rgba(176,38,255,.22),inset 0 1px rgba(255,255,255,.15)}
+.badge{position:absolute;top:-12px;right:20px;padding:5px 12px;border-radius:99px;font-size:.64rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--violet),var(--violet2));box-shadow:0 0 20px rgba(176,38,255,.6)}
+.dots{list-style:none;display:grid;gap:9px}
+.dots li{position:relative;padding-left:18px;color:var(--muted);line-height:1.5}
+.dots li::before{content:"✦";position:absolute;left:0;top:1px;color:var(--violet);font-size:.72rem}
+.note{font-size:.74rem;color:var(--dim);margin-top:16px}
+.num{font-variant-numeric:tabular-nums}
+
+/* =========================================================
+   5. SLAJDOVI POJEDINAČNO
+   ========================================================= */
+/* naslovni */
+.hero-c{display:flex;flex-direction:column;align-items:center;text-align:center}
+.hero-c .eyebrow{margin-bottom:0}
+.hero-c .slot{width:min(68vh,52vw);aspect-ratio:1;margin:-7vh 0 -10vh;flex:none}
+.hero-c h1{font-size:clamp(2rem,3.5vw,3.4rem);line-height:1.12}
+.hero-c .lead{margin:14px auto 0;max-width:620px}
+
+/* dvije kolone */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
+.two .dots{margin-top:26px}
+.two .dots li{font-size:1.02rem}
+
+/* prilika: tri izvođača → jedan tim */
+/* prilika: četiri izvođača → jedan tim (animacija ispod teksta) */
+.pril .dots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 28px;margin-top:20px}
+.pril .dots li{font-size:.92rem}
+.conv{position:relative;width:min(100%,1000px);aspect-ratio:200/70;margin-top:22px}
+.conv>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.conv>svg path{fill:none;stroke:rgba(217,168,255,.55);stroke-width:.35;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s ease}
+.slide.active .conv>svg path{stroke-dashoffset:0;transition-delay:calc(.9s + var(--k) * .2s)}
+.conv>svg circle{fill:#fff;opacity:0;transition:opacity .5s}
+.slide.active .conv>svg circle{opacity:1;transition-delay:2.2s}
+.vic{position:absolute;left:25%;width:clamp(54px,5.4vw,76px);height:clamp(54px,5.4vw,76px);border-radius:50%;display:grid;place-items:center;color:var(--soft);
+  transform:translate(calc(-100% - 8px),-50%) scale(0);transition:transform .8s cubic-bezier(.2,1.5,.4,1);
+  background:radial-gradient(circle at 35% 30%,rgba(176,38,255,.3),rgba(14,6,30,.94) 70%);border:1px solid rgba(217,168,255,.42);
+  box-shadow:0 0 26px rgba(176,38,255,.28),inset 0 1px rgba(255,255,255,.18)}
+.slide.active .vic{transform:translate(calc(-100% - 8px),-50%) scale(1);transition-delay:calc(.5s + var(--k) * .15s)}
+.vlab{position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);white-space:nowrap;text-align:right;
+  font:500 clamp(.74rem,.9vw,.88rem) var(--body);color:rgba(255,255,255,.78);letter-spacing:.01em}
+.vic svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.vic::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid rgba(217,168,255,.75);opacity:0;pointer-events:none}
+.slide.active .vic::after{animation:vping 2.6s ease-out infinite;animation-delay:calc(1.6s + var(--k) * .65s)}
+@keyframes vping{0%{transform:scale(1);opacity:.8}60%,100%{transform:scale(1.55);opacity:0}}
+.hub{position:absolute;transform:translate(-50%,-50%)}
+.hub svg{display:block;width:clamp(64px,7vw,96px);height:clamp(64px,7vw,96px);filter:drop-shadow(0 0 22px #b026ff);animation:float 5s ease-in-out infinite}
+.hublab{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:10px;text-align:center;white-space:nowrap}
+.hub b{display:block;font:600 clamp(1.15rem,1.5vw,1.5rem) var(--head)}
+.hub span{display:block;font-size:.7rem;color:var(--soft);letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+@keyframes float{50%{transform:translateY(-6px) rotate(8deg)}}
+
+/* paketi po usluzi */
+.svc5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:30px}
+.svc5 h3{font-size:1.02rem;font-weight:500;margin:16px 0 10px;letter-spacing:-.01em}
+.price{font:600 1.65rem var(--head);letter-spacing:-.02em;white-space:nowrap}
+.price small{font:400 .78rem var(--body);color:var(--dim);margin-right:5px;letter-spacing:0}
+.per{display:block;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-top:5px}
+.inc{list-style:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:7px}
+.inc li{font-size:.8rem;color:var(--muted);padding-left:15px;position:relative;line-height:1.4}
+.inc li::before{content:"✦";position:absolute;left:0;top:1px;color:var(--violet);font-size:.64rem}
+
+/* web sajtovi: tri paketa */
+.web3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.web3 .card{padding:18px 22px}
+.web3 .name{font:600 1.45rem var(--head);letter-spacing:-.02em;text-transform:uppercase}
+.web3 .price{margin-top:6px}
+.web3 .inc{margin-top:10px;padding-top:10px;gap:5px}
+.web3 .inc li{font-size:.8rem}
+.web3 .inc li b{color:#fff;font-weight:500}
+.ideal{margin-top:10px;font-size:.74rem;color:var(--soft);line-height:1.4}
+.addons{margin-top:14px;font-size:.78rem;color:var(--muted);line-height:1.6}
+.addons b{color:#fff;font-weight:500}
+
+/* AI sistemi */
+.ai{display:grid;grid-template-columns:1.1fr .9fr;gap:5vw;align-items:center}
+.ailist{list-style:none;display:grid;gap:10px;margin-top:24px}
+.ailist li{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:13px 18px;border-radius:16px;border:1px solid var(--line);background:var(--glass);
+  transition:border-color .3s,background .3s}
+.ailist li:hover{border-color:rgba(217,168,255,.45);background:rgba(176,38,255,.08)}
+.ailist h3{font-size:1rem;font-weight:500;letter-spacing:-.01em}
+.ailist p{font-size:.8rem;color:var(--muted);margin-top:2px;line-height:1.45}
+.aip{text-align:right;white-space:nowrap}
+.aip b{display:block;font:600 1.1rem var(--head)}
+.aip b small{font:400 .72rem var(--body);color:var(--dim)}
+.aip>span{font-size:.74rem;color:var(--soft)}
+.phone{width:min(360px,100%);margin:0 auto;border-radius:26px;border:1px solid rgba(217,168,255,.3);overflow:hidden;
+  background:linear-gradient(180deg,rgba(22,8,44,.92),rgba(10,4,22,.94));box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 60px rgba(176,38,255,.18)}
+.phead{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
+.phead .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(circle at 35% 30%,#3a1466,#14062a 70%);box-shadow:0 0 16px rgba(176,38,255,.5)}
+.phead .av svg{width:20px;height:20px}
+.phead b{display:block;font:600 .92rem var(--head)}
+.phead span{font-size:.7rem;color:#5be49b}
+.msgs{display:flex;flex-direction:column;gap:10px;padding:18px;min-height:290px}
+.msg{display:none;max-width:84%;padding:10px 14px;border-radius:16px;font-size:.85rem;line-height:1.45}
+.msg.show{display:block;animation:msgin .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes msgin{from{opacity:0;transform:translateY(10px) scale(.95)}}
+.msg.u{align-self:flex-end;background:rgba(255,255,255,.1);border-bottom-right-radius:5px}
+.msg.a{align-self:flex-start;background:linear-gradient(135deg,rgba(176,38,255,.45),rgba(124,58,237,.32));border:1px solid rgba(217,168,255,.3);border-bottom-left-radius:5px}
+.typing{align-self:flex-start;display:none;gap:4px;padding:12px 14px;border-radius:16px;background:rgba(176,38,255,.2)}
+.typing.show{display:flex}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--soft);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.pcap{text-align:center;font-size:.72rem;color:var(--dim);margin-top:12px}
+
+/* zbirni paketi */
+.bund{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.slide.tight{padding-top:96px;padding-bottom:86px}
+.bund .card{padding:16px 18px}
+.cons{position:absolute;top:14px;right:14px;width:52px;height:30px;overflow:visible}
+.cons path{fill:none;stroke:rgba(217,168,255,.55);stroke-width:.8;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s ease}
+.slide.active .cons path{stroke-dashoffset:0;transition-delay:1s}
+.cons circle{fill:#fff;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .6s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 0 2px #d9a8ff)}
+.slide.active .cons circle{transform:scale(1);transition-delay:calc(.6s + var(--k) * .07s)}
+.csize{display:block;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-bottom:5px;padding-right:56px;white-space:nowrap}
+.badge.alt{background:rgba(14,6,30,.92);border:1px solid rgba(217,168,255,.5);box-shadow:none;color:var(--soft)}
+.bund .name{font:600 1.35rem var(--head);letter-spacing:-.02em;text-transform:uppercase}
+.bund .tagl{color:var(--muted);font-size:.78rem;margin-top:3px;min-height:2.6em;line-height:1.3}
+.bund .price{margin-top:8px;font-size:1.45rem}
+.plus{font:500 .9rem var(--head);color:var(--soft);margin-top:2px;min-height:1.3em}
+.save{display:inline-block;margin-top:10px;padding:5px 11px;border-radius:99px;font-size:.72rem;font-weight:500;color:var(--soft);
+  background:rgba(217,168,255,.08);border:1px solid rgba(217,168,255,.3)}
+.chk{list-style:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:4px}
+.chk li{font-size:.78rem;display:flex;gap:8px;align-items:center}
+.chk li::before{content:"✓";width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:.68rem;background:rgba(176,38,255,.25);color:#fff;flex:none}
+.chk li.no{color:var(--dim)}
+.chk li.no::before{content:"–";background:rgba(255,255,255,.05);color:var(--dim)}
+
+/* krug rasta */
+.fly{position:relative;height:min(60vh,500px);aspect-ratio:1;justify-self:center}
+.fly>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fly .ring{fill:none;stroke:rgba(217,168,255,.25);stroke-width:.3;stroke-dasharray:1 1.6}
+.fly .ringOn{fill:none;stroke:url(#flyG);stroke-width:.55;stroke-dasharray:189;stroke-dashoffset:189;transition:stroke-dashoffset 2.4s cubic-bezier(.6,0,.2,1)}
+.slide.active .fly .ringOn{stroke-dashoffset:0;transition-delay:.6s}
+.fly .dotm{fill:#fff}
+.fnode{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--head);
+  background:radial-gradient(circle at 35% 30%,#c26bff,#7c3aed 70%);box-shadow:0 0 0 1px rgba(217,168,255,.5),0 0 20px rgba(176,38,255,.6);
+  transform:scale(0);transition:transform .7s cubic-bezier(.2,1.6,.4,1)}
+.slide.active .fnode{transform:none;transition-delay:calc(.8s + var(--k) * .35s)}
+.flab{position:absolute;width:140px;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .8s}
+.slide.active .flab{opacity:1;transition-delay:calc(1s + var(--k) * .35s)}
+.flab.r{transform:translate(0,-50%);text-align:left}
+.flab.l{transform:translate(-100%,-50%);text-align:right}
+.flab span{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.flab b{display:block;font:600 .95rem var(--head);margin-top:2px}
+.flab p{font-size:.74rem;color:var(--muted);margin-top:3px;line-height:1.4}
+.fcore{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:34%}
+.fcore svg{width:42px;height:42px;filter:drop-shadow(0 0 12px #b026ff)}
+.fcore b{display:block;font:600 1.05rem var(--head);margin-top:8px}
+.fcore span{font-size:.74rem;color:var(--muted)}
+
+/* vremenska linija (plan usluga, plan rasta) */
+.proc{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:var(--g);margin-top:44px;--g:1.8vw}
+.pline{position:absolute;left:23px;top:23px;height:1px;width:var(--w);
+  background:linear-gradient(90deg,var(--violet),var(--soft) 60%,rgba(217,168,255,.25));box-shadow:0 0 10px var(--violet);
+  transform:scaleX(0);transform-origin:left;transition:transform 2.2s cubic-bezier(.6,0,.2,1)}
+.slide.active .pline{transform:scaleX(1);transition-delay:.6s}
+.node{position:relative;z-index:1;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--head);
+  background:radial-gradient(circle at 35% 30%,#c26bff,#7c3aed 70%);box-shadow:0 0 0 1px rgba(217,168,255,.5),0 0 26px rgba(176,38,255,.6);
+  transform:scale(.55);opacity:.2;transition:transform .7s cubic-bezier(.2,1.6,.4,1),opacity .6s}
+.slide.active .node{transform:none;opacity:1;transition-delay:calc(.6s + var(--k) * .45s)}
+.wk{font:500 11px var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-top:18px}
+.step h3{font-size:1.2rem;margin:6px 0 8px}
+.step p{color:var(--muted);font-size:.9rem;line-height:1.55}
+.step .dots{margin-top:12px;gap:6px}
+.step .dots li{font-size:.82rem;color:var(--dim)}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:36px}
+.pills span{padding:8px 15px;border-radius:99px;border:1px solid var(--line);background:var(--glass);font-size:.82rem;color:var(--muted)}
+.pills span b{color:var(--violet);margin-right:6px;font-weight:400}
+
+/* plan marketinga */
+.mk{display:grid;grid-template-columns:1.1fr .9fr;gap:5vw;align-items:center}
+.niche{margin-top:12px;font-size:.85rem;color:var(--soft)}
+.chan{list-style:none;display:grid;gap:9px;margin-top:24px}
+.chan li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;padding:11px 16px;border-radius:14px;border:1px solid var(--line);background:var(--glass)}
+.chan h3{font-size:.96rem;font-weight:500;letter-spacing:-.01em}
+.chan p{font-size:.8rem;color:var(--muted);margin-top:2px}
+.ftitle{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:14px;text-align:center}
+.funnel{display:grid;gap:8px;justify-items:center}
+.funnel div{width:calc(100% - var(--k) * 8%);padding:10px 16px;border-radius:12px;text-align:center;
+  border:1px solid rgba(217,168,255,calc(.16 + var(--k) * .07));background:rgba(176,38,255,calc(.04 + var(--k) * .04))}
+.funnel b{display:block;font:600 .95rem var(--head)}
+.funnel span{font-size:.74rem;color:var(--muted)}
+
+/* model zarade */
+.model{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:end;margin-top:30px}
+.streams{display:grid;gap:12px}
+.stream{display:grid;grid-template-columns:40px 1fr;gap:16px;align-items:center;padding:18px 20px}
+.stream .k{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
+.stream h3{font-size:1.05rem;font-weight:500;margin:3px 0 3px;letter-spacing:-.01em}
+.stream p{font-size:.82rem;color:var(--muted)}
+.ltitle{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.ladder{display:flex;align-items:flex-end;gap:12px;height:min(44vh,340px)}
+.lad{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.lad .v{font:600 1.1rem var(--head);margin-bottom:10px;white-space:nowrap}
+.lad .bar{width:100%;height:0;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,var(--violet),rgba(124,58,237,.22));
+  box-shadow:0 0 30px rgba(176,38,255,.28);transition:height 1.4s cubic-bezier(.2,.8,.2,1)}
+.slide.active .lad .bar{height:var(--h);transition-delay:calc(.8s + var(--k) * .25s)}
+.lad .n{margin-top:12px;font:600 1rem var(--head)}
+.lad .s{font-size:.72rem;color:var(--muted);text-align:center}
+.lcap{margin-top:16px;font-size:.85rem;color:var(--soft)}
+
+/* proračun prihoda */
+.calc{display:grid;grid-template-columns:.8fr 1.2fr;gap:4vw;align-items:center;margin-top:24px}
+.ctrl{display:grid;gap:13px}
+.ctrl .ltitle{margin-bottom:0}
+.sl{display:grid;gap:9px}
+.sl label{display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted)}
+.sl label b{color:#fff;font:600 .95rem var(--head)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--violet) var(--p,50%),rgba(255,255,255,.12) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(176,38,255,.35),0 0 16px rgba(176,38,255,.8)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(176,38,255,.35),0 0 16px rgba(176,38,255,.8)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.stat{padding:15px 16px;border-radius:14px;border:1px solid var(--line);background:var(--glass)}
+.stat span{display:block;font-size:.72rem;color:var(--dim);line-height:1.35}
+.stat b{display:block;font:600 1.35rem var(--head);margin-top:6px;white-space:nowrap}
+.stat.big{grid-column:1/-1;border-color:rgba(217,168,255,.4);background:rgba(176,38,255,.1)}
+.stat.big b{font-size:2.1rem}
+.chart{display:flex;flex-direction:column;height:min(50vh,390px)}
+.bars{flex:1;display:flex;align-items:flex-end;gap:8px;border-bottom:1px solid var(--line)}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.stack{width:100%;height:0;border-radius:7px 7px 2px 2px;overflow:hidden;display:flex;flex-direction:column;
+  transition:height .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--k) * .04s)}
+.stack .once{flex:none;background:rgba(217,168,255,.38);transition:height .9s cubic-bezier(.2,.8,.2,1)}
+.stack .rec{flex:1;background:linear-gradient(180deg,var(--violet),var(--violet2));box-shadow:0 0 18px rgba(176,38,255,.35)}
+.col .tv{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 .8rem var(--head);color:var(--soft);
+  transition:bottom .9s cubic-bezier(.2,.8,.2,1)}
+.months{display:flex;gap:8px;margin-top:8px}
+.months span{flex:1;text-align:center;font-size:.66rem;color:var(--dim)}
+.legend{display:flex;gap:18px;font-size:.78rem;color:var(--muted);margin-top:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* Astra Homes */
+.work{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
+.url{display:inline-flex;align-items:center;gap:10px;font:500 12px var(--head);letter-spacing:.14em;color:var(--soft);margin-bottom:14px}
+.url i{width:7px;height:7px;border-radius:50%;background:#28c840;box-shadow:0 0 10px #28c840}
+.meta{font:500 13px var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:10px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.tags span{padding:7px 14px;border-radius:99px;border:1px solid rgba(217,168,255,.3);font-size:.8rem;color:var(--soft);background:rgba(176,38,255,.07)}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.feat h3{font-size:1.02rem;font-weight:500;letter-spacing:-.01em;margin:14px 0 6px}
+.feat p{font-size:.84rem;color:var(--muted);line-height:1.55}
+
+/* investicija */
+.inv{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
+.ibig{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+.ibig .stat b{font-size:2.1rem}
+.inv .dots{margin-top:22px}
+.donut{position:relative;width:min(40vh,330px);aspect-ratio:1;margin:0 auto}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:9;transition:stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1)}
+.donut .bgc{stroke:rgba(255,255,255,.05)}
+.dcenter{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dcenter span{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.dcenter b{font:600 1.15rem var(--head);margin-top:4px}
+.legend2{display:grid;gap:10px;margin:26px auto 0;max-width:360px}
+.legend2 div{display:flex;align-items:center;gap:12px;font-size:.9rem;color:var(--muted)}
+.legend2 i{width:12px;height:12px;border-radius:4px;flex:none}
+.legend2 b{margin-left:auto;font-family:var(--head);color:#fff}
+
+/* kontakt */
+.cta{align-items:center;text-align:center;justify-content:flex-start;padding-top:max(120px,15vh)}
+.cta .mark{width:54px;height:54px;margin-bottom:28px;filter:drop-shadow(0 0 16px #b026ff);animation:float 5s ease-in-out infinite}
+.cta .lead{margin-left:auto;margin-right:auto}
+.contacts{display:flex;gap:44px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.contacts div{display:grid;gap:7px}
+.contacts span{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.contacts a{font:500 15px var(--body);text-decoration:none;transition:color .2s}
+.contacts a:hover{color:var(--soft)}
+
+/* =========================================================
+   6. OKVIR: logo, meni, zvuk, napredak
+   ========================================================= */
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:24px 8vw 0}
+.logo{display:flex;align-items:center;gap:10px;font:600 18px var(--head);letter-spacing:-.01em;background:none;border:0;color:#fff;cursor:pointer}
+.logo svg{width:30px;height:30px;filter:drop-shadow(0 0 8px rgba(176,38,255,.8))}
+.menu{display:flex;gap:2px}
+.menu button{background:none;border:0;color:var(--muted);font:400 13.5px var(--body);padding:8px 12px;border-radius:99px;cursor:pointer;transition:color .25s,background .25s}
+.menu button:hover{color:#fff}
+.menu button.on{color:#fff;background:rgba(255,255,255,.08)}
+.snd{display:flex;align-items:center;gap:9px;padding:9px 15px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:#fff;font:500 12px var(--body);letter-spacing:.08em;cursor:pointer;transition:border-color .25s}
+.snd:hover{border-color:rgba(217,168,255,.5)}
+.snd i{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.snd i b{width:2px;height:100%;border-radius:1px;background:var(--soft);transform-origin:bottom;transform:scaleY(.25)}
+.bottom{position:fixed;left:8vw;right:8vw;bottom:30px;z-index:10;display:flex;align-items:center;gap:22px}
+.count{font:500 12px var(--head);letter-spacing:.2em;color:var(--muted);font-variant-numeric:tabular-nums;min-width:62px}
+.track{flex:1;height:1px;background:var(--line);position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--violet2),var(--soft));box-shadow:0 0 10px var(--violet);
+  transition:width .9s cubic-bezier(.6,0,.2,1)}
+.arrows{display:flex;gap:8px}
+.arrows button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font-size:15px;cursor:pointer;
+  transition:border-color .25s,background .25s}
+.arrows button:hover{border-color:var(--soft);background:rgba(176,38,255,.15)}
+.top,.bottom{opacity:0;transition:opacity 1s .6s}
+body.on .top,body.on .bottom{opacity:1}
+
+/* =========================================================
+   7. UVOD
+   ========================================================= */
+.intro{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
+  background:radial-gradient(circle at 50% 44%,rgba(124,58,237,.2),transparent 55%);transition:opacity 1.2s ease,visibility 1.2s,transform 1.4s cubic-bezier(.6,0,.2,1)}
+.intro.out{opacity:0;visibility:hidden;transition:opacity 1.4s ease .3s,visibility 1.7s}
+.sw{transition:transform 1.3s cubic-bezier(.6,0,.2,1),opacity 1.2s ease}
+.intro.out .sw{transform:scale(.06);opacity:0}
+.intro.out .word,.intro.out .tagline,.intro.out .go{opacity:0!important;transition:opacity .5s}
+.sw{position:relative;width:150px;height:150px}
+.bigstar{width:100%;height:100%;transform:scale(0) rotate(45deg);filter:drop-shadow(0 0 34px rgba(176,38,255,.95));animation:starin 1.8s cubic-bezier(.2,1.2,.3,1) .3s forwards}
+@keyframes starin{to{transform:none}}
+.flare{position:absolute;left:50%;top:50%;width:100vw;height:1px;margin-left:-50vw;transform:scaleX(0);opacity:.8;
+  background:linear-gradient(90deg,transparent,rgba(235,210,255,.75),transparent);animation:flare 1.6s cubic-bezier(.2,.7,.2,1) 1.1s forwards}
+@keyframes flare{to{transform:scaleX(1)}}
+.word{margin-top:40px;font:600 clamp(2.1rem,5vw,3.3rem) var(--head);letter-spacing:.34em;padding-left:.34em;text-shadow:0 0 28px rgba(176,38,255,.8);
+  opacity:0;animation:fadeup 1.3s ease 1.6s forwards}
+.tagline{margin-top:18px;font-size:12px;letter-spacing:.3em;color:var(--soft);opacity:0;animation:fadeup 1.3s ease 2s forwards}
+.go{position:absolute;bottom:64px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);
+  opacity:0;animation:fadeup 1s ease 2.9s forwards}
+.go span{animation:blink 2.2s ease-in-out 3.9s infinite}
+.go small{font-size:10px;letter-spacing:.2em;color:var(--dim);text-transform:none}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:.3}}
+
+/* =========================================================
+   8. MANJI EKRANI I TELEFON
+   ========================================================= */
+@media(max-width:1200px){
+  .svc5{grid-template-columns:repeat(3,1fr)}
+  .bund .card{padding:16px 14px}.cons{display:none}.csize{padding-right:0}
+  .menu button{padding:8px 9px;font-size:12.5px}
+}
+@media(max-width:900px){
+  .menu{display:none}
+  .top{padding:20px 7vw 0}.bottom{left:7vw;right:7vw;bottom:24px}
+  .slide{padding:90px 7vw 100px;justify-content:flex-start;overflow-y:auto}
+  .two,.work,.mk,.model,.calc,.inv,.bund,.ai,.web3{grid-template-columns:1fr;gap:28px}
+  .ailist li{grid-template-columns:36px 1fr;}
+  .aip{grid-column:2;text-align:left}
+  .hero-c .slot{width:min(96vw,470px);margin:-40px 0 -60px}
+  .backword{font-size:26vw}
+  .svc5{grid-template-columns:1fr 1fr}
+  .proc{grid-template-columns:1fr 1fr!important;gap:28px 18px}
+  .pline{display:none}
+  .feats{grid-template-columns:1fr}
+  .fly{height:auto;width:100%;max-width:290px;margin:0 auto}
+  .flab{width:84px}.flab p{display:none}.flab b{font-size:.8rem}
+  .inv>div,.calc>div,.model>*{min-width:0}
+  .stat b{white-space:normal}
+  .ibig .stat b{font-size:1.6rem}
+  .pril .dots{grid-template-columns:1fr}
+  .conv{aspect-ratio:200/95}
+  .vic{width:34px;height:34px;left:38%}
+  .vlab{font-size:.58rem;white-space:normal;width:72px;right:calc(100% + 7px);line-height:1.25}
+  .hublab{white-space:normal;width:110px}
+  .hub span{font-size:.56rem;line-height:1.5}
+  .contacts{gap:22px 30px}
+  .word{letter-spacing:.24em;padding-left:.24em}
+  .tagline{font-size:10px;letter-spacing:.22em;text-align:center;padding:0 8vw;line-height:1.8}
+  .top::before,.bottom::before{content:"";position:absolute;z-index:-1;pointer-events:none}
+  .top::before{inset:0 0 -26px;background:linear-gradient(rgba(5,2,12,.95) 55%,transparent)}
+  .bottom::before{inset:-34px -7vw -24px;background:linear-gradient(transparent,rgba(5,2,12,.95) 50%)}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="sg" cx=".425" cy=".425" r=".5">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ead4ff"/><stop offset=".7" stop-color="#c26bff"/><stop offset="1" stop-color="#9d2bff"/>
+    </radialGradient>
+    <symbol id="star" viewBox="-50 -50 100 100"><path d="M50 0Q4.6 4.6 0 50Q-4.6 4.6 -50 0Q-4.6 -4.6 0 -50Q4.6 -4.6 50 0Z" fill="url(#sg)"/></symbol>
+  </defs>
+</svg>
+
+<!-- ===== SVEMIR ===== -->
+<div class="nebula" id="nebula"></div>
+<canvas id="stars"></canvas>
+<div class="backword" id="backword">BELLATRIX</div>
+<canvas id="planet"></canvas>
+<div class="planet-css" id="planetCss"></div>
+
+<!-- ===== OKVIR ===== -->
+<header class="top">
+  <button class="logo" data-go="0"><svg><use href="#star"/></svg>Bellatrix</button>
+  <nav class="menu" id="menu"></nav>
+  <button class="snd" id="snd" title="Zvuk (M)"><i><b></b><b></b><b></b><b></b></i>Zvuk</button>
+</header>
+
+<!-- =========================================================
+     SLAJDOVI
+     data-menu   = naziv grupe u gornjem meniju
+     ========================================================= -->
+<main class="deck" id="deck">
+
+  <!-- 1 · NASLOV: planeta sama u sredini -->
+  <section class="slide" data-planet="slot" data-fill=".6" data-menu="Početak">
+    <div class="hero-c">
+      <p class="eyebrow rv">Digitalna agencija · Balkan · Prezentacija za investitore</p>
+      <div class="slot"></div>
+      <h1><span class="ln" style="--l:0"><span>Svijetli <span class="grad">najjače</span> u digitalnom svemiru.</span></span></h1>
+      <p class="lead rv">Digitalna agencija za cijeli Balkan. Dizajn, razvoj, marketing i AI sistemi pod jednim krovom.</p>
+    </div>
+  </section>
+
+  <!-- 2 · PRILIKA -->
+  <section class="slide pril tight">
+    <p class="eyebrow rv">01 · Prilika</p>
+    <h2 class="rv">Firme danas plaćaju četiri izvođača za jedan rezultat.</h2>
+    <ul class="dots">
+      <li class="rv">Sajt radi jedan, društvene mreže drugi, reklame treći, a AI sisteme četvrti.</li>
+      <li class="rv">Pozivi i poruke ostaju bez odgovora van radnog vremena.</li>
+      <li class="rv">Niko ne odgovara za ono što je firmi najbitnije: nove klijente.</li>
+      <li class="rv">Bellatrix spaja sve u jedan tim i jedan paket, uz AI koji radi 24/7.</li>
+    </ul>
+    <div class="conv rv">
+      <svg viewBox="0 0 200 70" preserveAspectRatio="xMidYMid meet">
+        <path pathLength="1" style="--k:0" d="M50 10C100 10 110 35 150 35"/>
+        <path pathLength="1" style="--k:1" d="M50 27C95 27 115 35 150 35"/>
+        <path pathLength="1" style="--k:2" d="M50 43C95 43 115 35 150 35"/>
+        <path pathLength="1" style="--k:3" d="M50 60C100 60 110 35 150 35"/>
+        <circle r=".9"><animateMotion dur="2.6s" repeatCount="indefinite" path="M50 10C100 10 110 35 150 35"/></circle>
+        <circle r=".9"><animateMotion dur="2.6s" begin=".65s" repeatCount="indefinite" path="M50 27C95 27 115 35 150 35"/></circle>
+        <circle r=".9"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M50 43C95 43 115 35 150 35"/></circle>
+        <circle r=".9"><animateMotion dur="2.6s" begin="1.95s" repeatCount="indefinite" path="M50 60C100 60 110 35 150 35"/></circle>
+      </svg>
+      <!-- ikonice umjesto teksta: dizajn, programiranje, marketing, AI -->
+      <div class="vic" style="top:14.29%;--k:0" title="Dizajner" aria-label="Dizajner"><span class="vlab">Dizajner</span><svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg></div>
+      <div class="vic" style="top:38.57%;--k:1" title="Programer" aria-label="Programer"><span class="vlab">Programer</span><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></div>
+      <div class="vic" style="top:61.43%;--k:2" title="Marketing agencija" aria-label="Marketing agencija"><span class="vlab">Marketing agencija</span><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></div>
+      <div class="vic" style="top:85.71%;--k:3" title="AI sistemi" aria-label="AI sistemi"><span class="vlab">AI sistemi</span><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="m12 9.2.8 1.9 2 .9-2 .9-.8 1.9-.8-1.9-2-.9 2-.9z"/></svg></div>
+      <div class="hub" style="left:80%;top:50%"><svg><use href="#star"/></svg><div class="hublab"><b>Bellatrix</b><span>jedan tim · jedan paket</span></div></div>
+    </div>
+  </section>
+
+  <!-- 3 · PAKETI PO USLUZI -->
+  <section class="slide" data-menu="Ponuda">
+    <p class="eyebrow rv">02 · Usluge</p>
+    <h2 class="rv">Svaka usluga ima svoj paket.</h2>
+    <p class="lead rv">Klijent uzima samo ono što mu treba, a kasnije dodaje ostalo. Tako svaki klijent može da raste sa nama.</p>
+    <div class="svc5">
+      <div class="card rv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span>
+        <h3>Web sajt</h3><div class="price"><small>od</small><b class="num" data-k="w.crux"></b></div><span class="per">jednokratno · 3 paketa</span>
+        <ul class="inc"><li>Dizajn i izrada po mjeri</li><li>Paketi Crux, Orion i Hydra</li><li>Za telefon, tablet i računar</li></ul></div>
+      <div class="card rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span>
+        <h3>Digitalni marketing</h3><div class="price"><small>od</small><b class="num" data-k="c.marketing"></b></div><span class="per">mjesečno</span>
+        <ul class="inc"><li>Vođenje društvenih mreža</li><li>Plan i izrada sadržaja</li><li>Mjesečni izvještaj</li></ul></div>
+      <div class="card rv"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></span>
+        <h3>Plaćene kampanje</h3><div class="price"><small>od</small><b class="num" data-k="c.kampanje"></b></div><span class="per">mjesečno + budžet</span>
+        <ul class="inc"><li>Meta i Google oglasi</li><li>Ciljanje prave publike</li><li>Praćenje upita</li></ul></div>
+      <div class="card rv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span>
+        <h3>Hosting i domen</h3><div class="price"><small>od</small><b class="num" data-k="c.hosting"></b></div><span class="per">godišnje</span>
+        <ul class="inc"><li>Domen (npr. .me)</li><li>Brz hosting i SSL</li><li>Podrška i održavanje</li></ul></div>
+      <div class="card rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+        <h3>Dodatne usluge</h3><div class="price" style="font-size:1.2rem">po dogovoru</div><span class="per">zasebno ili uz paket</span>
+        <ul class="inc"><li>Poslovni email i održavanje</li><li>SEO, redizajn, brendiranje</li><li>Migracija i web bezbjednost</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 4 · WEB SAJTOVI: tri paketa, kad klijenta zanima samo sajt -->
+  <section class="slide tight" data-in="Ponuda">
+    <p class="eyebrow rv">03 · Web sajtovi</p>
+    <h2 class="rv">Samo sajt? Tri paketa.</h2>
+    <p class="lead rv" style="max-width:none">Za klijente kojima treba samo web sajt. Svaki sajt se radi po mjeri brenda, a paketi su nivoi mogućnosti, ne gotovi šabloni.</p>
+    <div class="web3">
+      <div class="card rv"><span class="csize">01 · Osnovni</span><div class="name">Crux</div>
+        <div class="price"><b class="num" data-k="w.crux"></b></div><span class="per">jednokratno</span>
+        <ul class="inc"><li>Do 5 stranica</li><li>Za telefon, tablet i računar</li><li>Kontakt forma i Google mape</li><li>Povezane društvene mreže</li><li>Osnovni SEO i brzina</li><li>SSL, domen i hosting povezani</li></ul>
+        <p class="ideal">Idealno za: preduzetnike, zanatlije, frilensere i lokalne biznise.</p></div>
+      <div class="card rv"><span class="badge alt">Naš potpis</span><span class="csize">02 · Napredni</span><div class="name">Orion</div>
+        <div class="price"><b class="num" data-k="w.orion"></b></div><span class="per">jednokratno</span>
+        <ul class="inc"><li><b>Sve iz Crux-a, plus:</b></li><li>Do 15 stranica, napredni UI/UX</li><li>CMS za samostalno uređivanje</li><li>Blog i novosti, galerija i video</li><li>Napredni SEO, Analytics, Search Console</li><li>Newsletter, animacije, integracije</li></ul>
+        <p class="ideal">Idealno za: hotele, restorane, turističke agencije i rastuće firme.</p></div>
+      <div class="card hot rv"><span class="badge">Premium</span><span class="csize">03 · Premium</span><div class="name">Hydra</div>
+        <div class="price"><b class="num" data-k="w.hydra"></b></div><span class="per">jednokratno</span>
+        <ul class="inc"><li><b>Sve iz Orion-a, plus:</b></li><li>Web aplikacije i online prodavnice</li><li>Online plaćanje, proizvodi i zalihe</li><li>Korisnički nalozi i kontrolne table</li><li>Rezervacije, API i automatizacija</li><li>Bezbjednost, kopije, prioritetna podrška</li></ul>
+        <p class="ideal">Idealno za: veće firme, online prodavnice i startape.</p></div>
+    </div>
+    <p class="addons rv"><b>Dodatne usluge:</b> domen · hosting · poslovni email · održavanje · SEO · redizajn · online prodavnice · brendiranje · pisanje sadržaja · migracija · web bezbjednost · posebne funkcije</p>
+  </section>
+
+  <!-- 4 · AI SISTEMI -->
+  <section class="slide" data-menu="AI">
+    <div class="ai">
+      <div>
+        <p class="eyebrow rv">04 · AI sistemi</p>
+        <h2 class="rv">AI koji radi za firmu <span class="grad">24 sata</span> dnevno.</h2>
+        <p class="lead rv">Firma ne propušta nijedan poziv, poruku ni upit, ni noću ni vikendom. Klijent plaća postavljanje jednom, a zatim mjesečnu pretplatu.</p>
+        <ul class="ailist">
+          <li class="rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a3.5 3.5 0 0 1-3.5 2.5H13"/></svg></span>
+            <div><h3>AI recepcija</h3><p>Odgovara na pozive i poruke, zakazuje termine i prima rezervacije.</p></div>
+            <div class="aip"><b><small>od</small> <span class="num" data-k="ai.rec.p"></span></b><span>+ <span class="num" data-k="ai.rec.m"></span> / mj</span></div></li>
+          <li class="rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5A8 8 0 1 1 21 12z"/><path d="m12 8.5.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></span>
+            <div><h3>AI asistent</h3><p>Na sajtu, Instagramu, Viberu i WhatsAppu: odgovara na pitanja i šalje upite vlasniku.</p></div>
+            <div class="aip"><b><small>od</small> <span class="num" data-k="ai.asi.p"></span></b><span>+ <span class="num" data-k="ai.asi.m"></span> / mj</span></div></li>
+          <li class="rv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M10 10h4v4h-4z"/></svg></span>
+            <div><h3>AI sistemi po mjeri</h3><p>Automatske poruke, podsjetnici, ponude i izvještaji, povezani sa kalendarom i tabelama.</p></div>
+            <div class="aip"><b><small>od</small> <span class="num" data-k="ai.sis.p"></span></b><span>+ <span class="num" data-k="ai.sis.m"></span> / mj</span></div></li>
+        </ul>
+      </div>
+      <div class="rv">
+        <div class="phone" id="chat">
+          <div class="phead"><span class="av"><svg><use href="#star"/></svg></span><div><b>AI recepcija · Restoran</b><span>● online 24/7</span></div></div>
+          <div class="msgs">
+            <div class="msg u">Dobro veče, imate li slobodan sto za 4 osobe večeras u 20h?</div>
+            <div class="msg a">Dobro veče! Imamo slobodan sto za 4 osobe u 20:00. Na koje ime da rezervišem?</div>
+            <div class="msg u">Marko.</div>
+            <div class="msg a">Rezervisano ✓ Sto za 4 osobe, večeras u 20:00, na ime Marko. Potvrda stiže na Viber.</div>
+            <div class="typing"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <p class="pcap">Primjer razgovora sa AI recepcijom</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · ZBIRNI PAKETI: imena po sazvježđima, od najmanjeg do najvećeg -->
+  <section class="slide tight" data-in="Ponuda">
+    <p class="eyebrow rv">05 · Paketi</p>
+    <h2 class="rv">Paketi nose imena sazvježđa.</h2>
+    <p class="lead rv" style="max-width:none">Što je sazvježđe veće, to je paket veći. Ušteda je u odnosu na iste usluge kupljene pojedinačno, za prvu godinu.</p>
+    <div class="bund">
+      <div class="card rv"><svg class="cons" viewBox="0 0 70 40"><path pathLength="1" d="M24 3L24 37M10 17L38 21"/><circle cx="24" cy="3" r="1.5" style="--k:0"/><circle cx="24" cy="37" r="1.5" style="--k:1"/><circle cx="10" cy="17" r="1.5" style="--k:2"/><circle cx="38" cy="21" r="1.5" style="--k:3"/><circle cx="30" cy="27" r="1.5" style="--k:4"/></svg>
+        <span class="csize">Najmanje sazvježđe</span><div class="name">Crux</div><div class="tagl">Početak i prvi koraci</div>
+        <div class="price"><b class="num" data-k="p.crux.jednokratno"></b></div><div class="plus">jednokratno</div>
+        <span class="save">Ušteda <b class="num" data-k="s.crux"></b></span>
+        <ul class="chk"><li>Sajt nivoa Crux</li><li>Hosting i domen</li><li class="no">Digitalni marketing i izvještaj</li><li class="no">Plaćene kampanje i strategija</li><li class="no">AI asistent 24/7</li><li class="no">AI recepcija</li><li class="no">AI sistemi po mjeri</li></ul>
+      </div>
+      <div class="card rv"><span class="badge alt">Naš potpis</span><svg class="cons" viewBox="0 0 70 40"><path pathLength="1" d="M35 3L26 9M35 3L44 11M26 9L31 21M44 11L39 19M31 21L35 20L39 19M31 21L28 36M39 19L45 34"/><circle cx="35" cy="3" r="1.5" style="--k:0"/><circle cx="26" cy="9" r="1.5" style="--k:1"/><circle cx="44" cy="11" r="1.5" style="--k:2"/><circle cx="31" cy="21" r="1.5" style="--k:3"/><circle cx="35" cy="20" r="1.5" style="--k:4"/><circle cx="39" cy="19" r="1.5" style="--k:5"/><circle cx="28" cy="36" r="1.5" style="--k:6"/><circle cx="45" cy="34" r="1.5" style="--k:7"/></svg>
+        <span class="csize">Sazvježđe Bellatrix</span><div class="name">Orion</div><div class="tagl">Direktna veza sa Bellatrix identitetom</div>
+        <div class="price"><b class="num" data-k="p.orion.jednokratno"></b></div><div class="plus">+ <b class="num" data-k="p.orion.mjesecno"></b> mjesečno</div>
+        <span class="save">Ušteda <b class="num" data-k="s.orion"></b></span>
+        <ul class="chk"><li>Sajt nivoa Orion</li><li>Hosting i domen</li><li>Digitalni marketing i izvještaj</li><li class="no">Plaćene kampanje i strategija</li><li class="no">AI asistent 24/7</li><li class="no">AI recepcija</li><li class="no">AI sistemi po mjeri</li></ul>
+      </div>
+      <div class="card rv"><svg class="cons" viewBox="0 0 70 40"><path pathLength="1" d="M3 7L13 10L22 13L30 18L32 30L46 33L48 20L30 18"/><circle cx="3" cy="7" r="1.5" style="--k:0"/><circle cx="13" cy="10" r="1.5" style="--k:1"/><circle cx="22" cy="13" r="1.5" style="--k:2"/><circle cx="30" cy="18" r="1.5" style="--k:3"/><circle cx="32" cy="30" r="1.5" style="--k:4"/><circle cx="46" cy="33" r="1.5" style="--k:5"/><circle cx="48" cy="20" r="1.5" style="--k:6"/></svg>
+        <span class="csize">Treće najveće</span><div class="name">Ursa Major</div><div class="tagl">Rast, stabilnost i prepoznatljivost</div>
+        <div class="price"><b class="num" data-k="p.ursa.jednokratno"></b></div><div class="plus">+ <b class="num" data-k="p.ursa.mjesecno"></b> mjesečno</div>
+        <span class="save">Ušteda <b class="num" data-k="s.ursa"></b></span>
+        <ul class="chk"><li>Sajt nivoa Orion</li><li>Hosting i domen</li><li>Digitalni marketing i izvještaj</li><li>Plaćene kampanje i strategija</li><li>AI asistent 24/7</li><li class="no">AI recepcija</li><li class="no">AI sistemi po mjeri</li></ul>
+      </div>
+      <div class="card hot rv"><span class="badge">Najbrži rast</span><svg class="cons" viewBox="0 0 70 40"><path pathLength="1" d="M2 9L8 5L13 10L21 14L29 12L37 18L45 23L53 21L61 27L68 34"/><circle cx="2" cy="9" r="1.5" style="--k:0"/><circle cx="8" cy="5" r="1.5" style="--k:1"/><circle cx="13" cy="10" r="1.5" style="--k:2"/><circle cx="21" cy="14" r="1.5" style="--k:3"/><circle cx="29" cy="12" r="1.5" style="--k:4"/><circle cx="37" cy="18" r="1.5" style="--k:5"/><circle cx="45" cy="23" r="1.5" style="--k:6"/><circle cx="53" cy="21" r="1.5" style="--k:7"/><circle cx="61" cy="27" r="1.5" style="--k:8"/><circle cx="68" cy="34" r="1.5" style="--k:9"/></svg>
+        <span class="csize">Najveće sazvježđe</span><div class="name">Hydra</div><div class="tagl">Kompletan digitalni ekosistem</div>
+        <div class="price"><b class="num" data-k="p.hydra.jednokratno"></b></div><div class="plus">+ <b class="num" data-k="p.hydra.mjesecno"></b> mjesečno</div>
+        <span class="save">Ušteda <b class="num" data-k="s.hydra"></b></span>
+        <ul class="chk"><li>Sajt nivoa Hydra</li><li>Hosting i domen</li><li>Digitalni marketing i izvještaj</li><li>Plaćene kampanje i strategija</li><li>AI asistent 24/7</li><li>AI recepcija</li><li>AI sistemi po mjeri</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · ZAŠTO PAKETI DONOSE VEĆI RAST -->
+  <section class="slide" data-in="Ponuda">
+    <div class="two">
+      <div>
+        <p class="eyebrow rv">06 · Zašto paketi</p>
+        <h2 class="rv">Jedna usluga popravlja jedan dio. Paket pokreće cijeli krug.</h2>
+        <ul class="dots">
+          <li class="rv">Sajt bez marketinga nema posjetioce.</li>
+          <li class="rv">Marketing bez dobrog sajta gubi upite.</li>
+          <li class="rv">Kad sve vodi isti tim, svaki krug je bolji od prethodnog, jer pratimo upite i prema njima mijenjamo kampanje.</li>
+        </ul>
+      </div>
+      <div class="fly rv">
+        <svg viewBox="0 0 100 100">
+          <defs><linearGradient id="flyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b026ff"/><stop offset="1" stop-color="#d9a8ff"/></linearGradient></defs>
+          <circle class="ring" cx="50" cy="50" r="30"/>
+          <circle class="ringOn" cx="50" cy="50" r="30" transform="rotate(-90 50 50)"/>
+          <circle class="dotm" r="1.3"><animateMotion dur="5s" repeatCount="indefinite" path="M50 20A30 30 0 1 1 49.99 20"/></circle>
+        </svg>
+        <div class="fnode" style="left:50%;top:20%;--k:0">1</div>
+        <div class="fnode" style="left:78.53%;top:40.73%;--k:1">2</div>
+        <div class="fnode" style="left:67.63%;top:74.27%;--k:2">3</div>
+        <div class="fnode" style="left:32.37%;top:74.27%;--k:3">4</div>
+        <div class="fnode" style="left:21.47%;top:40.73%;--k:4">5</div>
+        <div class="flab" style="left:50%;top:5%;--k:0"><span>Marketing</span><b>Sadržaj i mreže</b><p>Ljudi upoznaju brend</p></div>
+        <div class="flab r" style="left:84%;top:40.7%;--k:1"><span>Kampanje</span><b>Prava publika</b><p>Oglasi dovode posjetioce</p></div>
+        <div class="flab" style="left:78%;top:91%;--k:2"><span>Sajt i AI</span><b>Upit</b><p>AI odgovara odmah, 24/7</p></div>
+        <div class="flab" style="left:22%;top:91%;--k:3"><span>Rezultat</span><b>Novi klijenti</b><p>Firma raste</p></div>
+        <div class="flab l" style="left:16%;top:40.7%;--k:4"><span>Praćenje</span><b>Poboljšanje</b><p>Mjerimo i mijenjamo</p></div>
+        <div class="fcore"><svg><use href="#star"/></svg><b>Bellatrix paketi</b><span>sve radi zajedno</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · PLAN PRUŽANJA USLUGA -->
+  <section class="slide" data-menu="Plan">
+    <p class="eyebrow rv">07 · Plan pružanja usluga</p>
+    <h2 class="rv">Od prvog razgovora do mjesečnog rasta.</h2>
+    <div class="proc" style="--n:5;--w:calc(80% + 1.44vw)">
+      <div class="pline"></div>
+      <div class="step rv"><div class="node" style="--k:0">01</div><p class="wk">Sedmica 1</p><h3>Razgovor i plan</h3><p>Ciljevi, konkurencija i jasna ponuda, bez skrivenih troškova.</p></div>
+      <div class="step rv"><div class="node" style="--k:1">02</div><p class="wk">Sedmice 2–3</p><h3>Dizajn</h3><p>Struktura i izgled. Klijent odobrava prije izrade.</p></div>
+      <div class="step rv"><div class="node" style="--k:2">03</div><p class="wk">Sedmice 3–5</p><h3>Izrada</h3><p>Razvoj, test na svim uređajima i izmjene.</p></div>
+      <div class="step rv"><div class="node" style="--k:3">04</div><p class="wk">Sedmica 6</p><h3>Lansiranje</h3><p>Objava sajta i AI asistenta, domen, hosting i SSL.</p></div>
+      <div class="step rv"><div class="node" style="--k:4">05</div><p class="wk">Svaki mjesec</p><h3>Rast</h3><p>Sadržaj, kampanje, izvještaj i poboljšanja.</p></div>
+    </div>
+    <div class="pills rv"><span><b>✦</b>Dizajn, razvoj i marketing radimo sami</span><span><b>✦</b>Jedna osoba za kontakt</span><span><b>✦</b>Podrška nakon objave</span><span><b>✦</b>Radimo online sa klijentima iz cijelog Balkana</span></div>
+    <p class="note rv">Okvirni rokovi za paket Orion. Tačan rok dajemo nakon prvog razgovora.</p>
+  </section>
+
+  <!-- 7 · PLAN MARKETINGA -->
+  <section class="slide">
+    <div class="mk">
+      <div>
+        <p class="eyebrow rv">08 · Plan marketinga</p>
+        <h2 class="rv">Kako dolazimo do klijenata.</h2>
+        <p class="niche rv">Ciljne grane: nekretnine i gradnja · hoteli i restorani · klinike i saloni · lokalne firme</p>
+        <ul class="chan">
+          <li class="rv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg></span>
+            <div><h3>Instagram @bellatrixstudio.me</h3><p>Portfolio, prije i poslije, kratki video sadržaj.</p></div></li>
+          <li class="rv"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></span>
+            <div><h3>Oglasi za Bellatrix</h3><p>Meta i Google kampanje ciljane na firme širom Balkana.</p></div></li>
+          <li class="rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3 3 7z"/><path d="m10 13.5 4.5-4.5"/></svg></span>
+            <div><h3>Direktan kontakt</h3><p>Firmama bez sajta ili sa zastarjelim sajtom nudimo besplatnu analizu.</p></div></li>
+          <li class="rv"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c1.8.6 3 2.2 3.3 5"/></svg></span>
+            <div><h3>Preporuke</h3><p>Astra Homes kao prva referenca, nagrada za svaku preporuku.</p></div></li>
+          <li class="rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></span>
+            <div><h3>Partnerstva</h3><p>Saradnja sa firmama iz nekretnina, gradnje i turizma.</p></div></li>
+        </ul>
+      </div>
+      <div>
+        <p class="ftitle rv">Put klijenta</p>
+        <div class="funnel">
+          <div class="rv" style="--k:0"><b>Pažnja</b><span>Instagram, oglasi, preporuke</span></div>
+          <div class="rv" style="--k:1"><b>Besplatna analiza sajta</b><span>prvi kontakt, bez obaveze</span></div>
+          <div class="rv" style="--k:2"><b>Ponuda</b><span>jasna cijena</span></div>
+          <div class="rv" style="--k:3"><b>Crux ili Orion</b><span>prvi posao</span></div>
+          <div class="rv" style="--k:4"><b>Ursa Major i Hydra</b><span>klijent raste sa nama</span></div>
+          <div class="rv" style="--k:5"><b>Preporuka</b><span>novi klijent</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · MODEL ZARADE -->
+  <section class="slide" data-menu="Prihod">
+    <p class="eyebrow rv">09 · Model zarade</p>
+    <h2 class="rv">Tri izvora prihoda, i jedan koji raste svakog mjeseca.</h2>
+    <div class="model">
+      <div class="streams">
+        <div class="card stream rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span>
+          <div><span class="k">Jednokratno</span><h3>Dizajn i izrada sajta</h3><p>Plaća se pri izradi sajta ili web shopa.</p></div></div>
+        <div class="card stream hot rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></svg></span>
+          <div><span class="k">Mjesečno</span><h3>Marketing, kampanje i AI</h3><p>Pretplate koje rastu sa svakim novim klijentom.</p></div></div>
+        <div class="card stream rv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+          <div><span class="k">Godišnje</span><h3>Hosting i domen</h3><p>Obnavlja se svake godine.</p></div></div>
+      </div>
+      <div class="rv">
+        <p class="ltitle">Vrijednost jednog klijenta u prvoj godini</p>
+        <div class="ladder">
+          <div class="lad" style="--k:0"><span class="v num" data-k="l.crux"></span><div class="bar" data-bar="crux"></div><span class="n">Crux</span><span class="s">sajt</span></div>
+          <div class="lad" style="--k:1"><span class="v num" data-k="l.orion"></span><div class="bar" data-bar="orion"></div><span class="n">Orion</span><span class="s">+ marketing</span></div>
+          <div class="lad" style="--k:2"><span class="v num" data-k="l.ursa"></span><div class="bar" data-bar="ursa"></div><span class="n">Ursa Major</span><span class="s">+ kampanje i AI</span></div>
+          <div class="lad" style="--k:3"><span class="v num" data-k="l.hydra"></span><div class="bar" data-bar="hydra"></div><span class="n">Hydra</span><span class="s">sve usluge</span></div>
+        </div>
+        <p class="lcap">Cilj: svaki klijent se penje od Crux-a do Hydre.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · PRORAČUN PRIHODA (pomjeraj klizače tokom prezentacije) -->
+  <section class="slide">
+    <p class="eyebrow rv">10 · Proračun</p>
+    <h2 class="rv">Kako raste prihod kroz prvih 12 mjeseci.</h2>
+    <div class="calc">
+      <div class="ctrl rv">
+        <p class="ltitle">Novih klijenata mjesečno</p>
+        <div class="sl"><label>Crux <b id="vCrux"></b></label><input type="range" id="nCrux" min="0" max="5" step="0.5" value="1"></div>
+        <div class="sl"><label>Orion <b id="vOrion"></b></label><input type="range" id="nOrion" min="0" max="5" step="0.5" value="1"></div>
+        <div class="sl"><label>Ursa Major <b id="vUrsa"></b></label><input type="range" id="nUrsa" min="0" max="5" step="0.5" value="0.5"></div>
+        <div class="sl"><label>Hydra <b id="vHydra"></b></label><input type="range" id="nHydra" min="0" max="3" step="0.5" value="0"></div>
+        <div class="stats">
+          <div class="stat big"><span>Prihod za 12 mjeseci</span><b id="sTotal">0 €</b></div>
+          <div class="stat"><span>Ponavljajući prihod u 12. mjesecu</span><b id="sMrr">0 €</b></div>
+          <div class="stat"><span>Klijenata za godinu</span><b id="sClients">0</b></div>
+        </div>
+      </div>
+      <div class="rv">
+        <div class="chart"><div class="bars" id="bars"></div><div class="months" id="months"></div></div>
+        <div class="legend"><span><i style="background:linear-gradient(var(--violet),var(--violet2))"></i>Mjesečni paketi (ponavljajuće)</span><span><i style="background:rgba(217,168,255,.38)"></i>Izrada sajtova (jednokratno)</span></div>
+        <p class="note">Proračun po cijenama iz paketa. Pretpostavka: klijenti na mjesečnim paketima ostaju do kraja godine. Budžet klijenta za reklame nije uračunat.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · DOKAZ: ASTRA HOMES -->
+  <section class="slide" data-menu="Rast">
+    <div class="work">
+      <div>
+        <p class="eyebrow rv">11 · Dokaz</p>
+        <div class="url rv"><i></i>astrahomes.me</div>
+        <h2 class="rv">Astra Homes</h2>
+        <p class="meta rv">Stambeni kompleks · Zabjelo, Podgorica</p>
+        <p class="lead rv">Kompletan sajt za novi stambeni kompleks, od dizajna do razvoja. Kupci doživljavaju kompleks i prije nego što je izgrađen, i lako šalju upit za stan.</p>
+        <div class="tags rv"><span>Web dizajn</span><span>Web development</span><span>3D vizualizacija</span><span>Mobilna verzija</span></div>
+        <div class="btns rv"><a class="btn btn-ghost" href="https://astrahomes.me" target="_blank" rel="noopener">Posjeti sajt ↗</a></div>
+      </div>
+      <div class="feats">
+        <div class="card feat rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>
+          <h3>Interaktivni 3D kompleks</h3><p>Klik na zgradu, izbor sprata, pa stana, uz 3D prikaz svakog stana.</p></div>
+        <div class="card feat rv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
+          <h3>Registracija interesovanja</h3><p>Forma za upit sa izborom zgrade, direktno sa sajta.</p></div>
+        <div class="card feat rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 20v-9M12 20V5M19 20v-6M3 20h18"/></svg></span>
+          <h3>Projekat u brojkama</h3><p>Površine, spratnost i vremenska linija gradnje na jednom mjestu.</p></div>
+        <div class="card feat rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg></span>
+          <h3>Lokacija i navigacija</h3><p>Mapa i uputstvo do zgrada jednim klikom.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · PLAN RASTA -->
+  <section class="slide">
+    <p class="eyebrow rv">12 · Plan rasta</p>
+    <h2 class="rv">Prva godina, u tri faze.</h2>
+    <div class="proc" style="--n:3;--g:3vw;--w:calc(66.67% + 2vw)">
+      <div class="pline"></div>
+      <div class="step rv"><div class="node" style="--k:0">01</div><p class="wk">Mjeseci 1–3</p><h3>Temelj</h3>
+        <ul class="dots"><li>Portfolio i Instagram</li><li>Prvi klijenti na paketima Crux i Orion</li><li>Astra Homes kao referenca</li></ul></div>
+      <div class="step rv"><div class="node" style="--k:1">02</div><p class="wk">Mjeseci 4–6</p><h3>Ponavljajući prihod</h3>
+        <ul class="dots"><li>Mjesečni paketi postaju glavni prihod</li><li>Prvi klijenti na paketu Ursa Major</li><li>Plaćene kampanje za Bellatrix</li></ul></div>
+      <div class="step rv"><div class="node" style="--k:2">03</div><p class="wk">Mjeseci 7–12</p><h3>Širenje</h3>
+        <ul class="dots"><li>Prvi saradnici u timu</li><li>Hydra i AI recepcija za veće firme</li><li>Klijenti širom cijelog Balkana</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 12 · INVESTICIJA -->
+  <section class="slide" data-menu="Investicija">
+    <div class="inv">
+      <div>
+        <p class="eyebrow rv">13 · Investicija</p>
+        <h2 class="rv">Ulaganje u <span class="grad">rast</span>.</h2>
+        <div class="ibig">
+          <div class="stat big rv"><span>Tražimo ulaganje</span><b class="num" data-k="i.iznos"></b></div>
+          <div class="stat rv"><span>Udio investitora u dobiti</span><b class="num" data-k="i.udio"></b></div>
+          <div class="stat rv"><span>Izvještaj investitoru</span><b>Svaki mjesec</b></div>
+        </div>
+        <ul class="dots">
+          <li class="rv">Ulaganje ide direktno u rast: nove klijente, ljude i alate.</li>
+          <li class="rv">Investitor dobija uvid u prihode, klijente i troškove.</li>
+        </ul>
+      </div>
+      <div class="rv">
+        <p class="ltitle" style="text-align:center">Namjena sredstava</p>
+        <div class="donut"><svg viewBox="0 0 100 100" id="donut"><circle class="bgc" cx="50" cy="50" r="40"/></svg>
+          <div class="dcenter"><span>Ukupno</span><b class="num" data-k="i.iznos"></b></div></div>
+        <div class="legend2" id="legend2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 · KRAJ -->
+  <section class="slide cta" data-planet="horizon" data-menu="Kontakt">
+    <svg class="mark rv"><use href="#star"/></svg>
+    <h2><span class="ln" style="--l:0"><span>Hajde da <span class="grad">zasijamo</span> zajedno.</span></span></h2>
+    <p class="lead rv">Hvala na pažnji. Rado odgovaramo na sva pitanja.</p>
+    <div class="contacts rv">
+      <div><span>Email</span><a href="mailto:bellatrixdesign547@gmail.com">bellatrixdesign547@gmail.com</a></div>
+      <div><span>Viber</span><a href="viber://chat?number=%2B38268861110">+382 68 861 110</a></div>
+      <div><span>WhatsApp</span><a href="https://wa.me/38910305879" target="_blank" rel="noopener">+389 10 305 879</a></div>
+      <div><span>Instagram</span><a href="https://instagram.com/bellatrixstudio.me" target="_blank" rel="noopener">@bellatrixstudio.me</a></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="bottom">
+  <span class="count" id="count"></span>
+  <div class="track"><i id="bar"></i></div>
+  <div class="arrows"><button id="prev" aria-label="Nazad">←</button><button id="next" aria-label="Dalje">→</button></div>
+</div>
+
+<!-- ===== UVOD ===== -->
+<div class="intro" id="intro">
+  <div class="sw"><div class="flare"></div><svg class="bigstar"><use href="#star"/></svg></div>
+  <div class="word">BELLATRIX</div>
+  <div class="tagline">DIGITALNA AGENCIJA ZA CIJELI BALKAN</div>
+  <div class="go"><span>Klikni za početak</span><small>uključi zvuk</small></div>
+</div>
+
+<script>
+/* =========================================================
+   0. BROJEVI: SVE NA JEDNOM MJESTU
+   Ovo su PRIMJER cijene. Upiši svoje i sve se samo preračuna:
+   kartice usluga, paketi, ušteda, vrijednost klijenta i proračun.
+   ========================================================= */
+// Web sajtovi: tri paketa kad klijenta zanima samo sajt (jednokratno)
+const WEB = {
+  crux:  369,    // osnovni: do 5 stranica
+  orion: 888,    // napredni: do 15 stranica, CMS, blog, napredni SEO
+  hydra: 1368    // premium: web aplikacije, prodavnice, plaćanje, rezervacije
+};
+const CENE = {
+  marketing:   250,   // Digitalni marketing, mjesečno
+  kampanje:    200,   // Plaćene kampanje, mjesečno (bez budžeta za reklame)
+  hosting:     90,    // Hosting i domen, godišnje
+  // AI usluge: postavljanje (jednokratno) + mjesečna pretplata
+  ai_recepcija: { postavljanje: 400, mjesecno: 129 },  // AI recepcija (pozivi, poruke, rezervacije)
+  ai_asistent:  { postavljanje: 300, mjesecno: 79  },  // AI asistent (sajt, Instagram, Viber, WhatsApp)
+  ai_sistemi:   { postavljanje: 600, mjesecno: 99  }   // AI sistemi po mjeri (automatizacija)
+};
+// Paketi po sazvježđima: od najmanjeg (Crux) do najvećeg (Hydra)
+const PAKETI = {
+  crux:  { jednokratno: 369,  mjesecno: 0   },  // sajt Crux + hosting i domen prve godine
+  orion: { jednokratno: 888,  mjesecno: 210 },  // sajt Orion + digitalni marketing + mjesečni izvještaj
+  ursa:  { jednokratno: 888,  mjesecno: 420 },  // sajt Orion + marketing + plaćene kampanje + AI asistent + strategija
+  hydra: { jednokratno: 1368, mjesecno: 590 }   // sajt Hydra + sve usluge + AI recepcija + AI sistemi po mjeri
+};
+const INVESTICIJA = {
+  iznos: null,   // npr. 10000 (dok je null, piše "XXXX €")
+  udio:  null,   // procenat dobiti za investitora, npr. 20 (dok je null, piše "XX %")
+  namjena: [     // PRIMJER raspodjele, zbir 100
+    ['Marketing Bellatrix-a', 40, '#b026ff'],
+    ['Saradnici', 30, '#7c3aed'],
+    ['Oprema i softver', 20, '#d9a8ff'],
+    ['Rezerva', 10, 'rgba(255,255,255,.35)']
+  ]
+};
+
+(() => {
+'use strict';
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const slides = $$('.slide');
+const mobile = () => matchMedia('(max-width:900px)').matches;
+let cur = -1, started = false;
+slides.forEach(s => $$('.rv', s).forEach((e, i) => e.style.setProperty('--i', i)));
+
+/* =========================================================
+   1. BROJEVI U PREZENTACIJI (cijene, ušteda, vrijednost)
+   ========================================================= */
+const NF = new Intl.NumberFormat('de-DE');
+const eur = v => NF.format(Math.round(v)) + ' €';
+const pct = v => Math.round(v) + ' %';
+const site = k => WEB[k] + CENE.hosting;              // sajt + hosting prve godine
+const year1 = p => PAKETI[p].jednokratno + 12 * PAKETI[p].mjesecno;
+const save = (p, alone) => Math.max(0, (alone - year1(p)) / alone * 100);
+const ai1 = a => CENE[a].postavljanje + 12 * CENE[a].mjesecno;          // AI usluga za prvu godinu
+const alone = {                                                          // iste usluge kupljene pojedinačno, prva godina
+  crux:  site('crux'),
+  orion: site('orion') + 12 * CENE.marketing,
+  ursa:  site('orion') + 12 * (CENE.marketing + CENE.kampanje) + ai1('ai_asistent'),
+  hydra: site('hydra') + 12 * (CENE.marketing + CENE.kampanje) + ai1('ai_asistent') + ai1('ai_recepcija') + ai1('ai_sistemi')
+};
+const VAL = {
+  ...Object.fromEntries(Object.keys(PAKETI).flatMap(k => [['p.' + k + '.jednokratno', [PAKETI[k].jednokratno, eur]], ['p.' + k + '.mjesecno', [PAKETI[k].mjesecno, eur]]])),
+  'w.crux':[WEB.crux, eur], 'w.orion':[WEB.orion, eur], 'w.hydra':[WEB.hydra, eur], 'c.marketing':[CENE.marketing, eur],
+  'c.kampanje':[CENE.kampanje, eur], 'c.hosting':[CENE.hosting, eur],
+  's.crux':[save('crux', alone.crux), pct], 's.orion':[save('orion', alone.orion), pct],
+  's.ursa':[save('ursa', alone.ursa), pct], 's.hydra':[save('hydra', alone.hydra), pct],
+  'ai.rec.p':[CENE.ai_recepcija.postavljanje, eur], 'ai.rec.m':[CENE.ai_recepcija.mjesecno, eur],
+  'ai.asi.p':[CENE.ai_asistent.postavljanje, eur], 'ai.asi.m':[CENE.ai_asistent.mjesecno, eur],
+  'ai.sis.p':[CENE.ai_sistemi.postavljanje, eur], 'ai.sis.m':[CENE.ai_sistemi.mjesecno, eur],
+  'l.crux':[year1('crux'), eur], 'l.orion':[year1('orion'), eur], 'l.ursa':[year1('ursa'), eur], 'l.hydra':[year1('hydra'), eur],
+  'i.iznos':[INVESTICIJA.iznos, eur, 'XXXX €'], 'i.udio':[INVESTICIJA.udio, pct, 'XX %']
+};
+$$('.num[data-k]').forEach(el => { const [v, f, ph] = VAL[el.dataset.k] || [null, eur]; el._val = v; el._fmt = f; el._ph = ph || 'XXX €'; el.textContent = v == null ? el._ph : f(v); });
+function animNum(el, to, from = 0, dur = 1300){
+  cancelAnimationFrame(el._raf); const f = el._fmt || eur, t0 = performance.now();
+  const step = ts => { const p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3); el._cur = from + (to - from) * e; el.textContent = f(el._cur); if (p < 1) el._raf = requestAnimationFrame(step); };
+  el._raf = requestAnimationFrame(step);
+}
+// visina stubova "vrijednost klijenta"
+const maxL = Math.max(...Object.keys(PAKETI).map(year1)) || 1;
+$$('.lad .bar').forEach(b => b.style.setProperty('--h', Math.max(8, year1(b.dataset.bar) / maxL * 100) + '%'));
+
+// namjena sredstava (krug)
+const donut = $('#donut'), C = 2 * Math.PI * 40;
+let acc = 0;
+const segs = INVESTICIJA.namjena.map(([name, p, col]) => {
+  const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c.setAttribute('cx', 50); c.setAttribute('cy', 50); c.setAttribute('r', 40); c.style.stroke = col;
+  c.style.strokeDashoffset = -acc / 100 * C; c.style.strokeDasharray = `0 ${C}`; c._len = p / 100 * C; acc += p;
+  donut.appendChild(c);
+  $('#legend2').insertAdjacentHTML('beforeend', `<div><i style="background:${col}"></i>${name}<b>${p} %</b></div>`);
+  return c;
+});
+
+/* =========================================================
+   2. PRORAČUN PRIHODA (klizači + grafikon)
+   ========================================================= */
+const barsEl = $('#bars'), monthsEl = $('#months'), cols = [];
+for (let m = 1; m <= 12; m++){
+  const col = document.createElement('div'); col.className = 'col';
+  col.innerHTML = `<div class="stack" style="--k:${m}"><i class="once"></i><i class="rec"></i></div>` + (m === 12 ? '<span class="tv"></span>' : '');
+  barsEl.appendChild(col); cols.push(col);
+  monthsEl.insertAdjacentHTML('beforeend', `<span>${m}.</span>`);
+}
+const SL = { crux:$('#nCrux'), orion:$('#nOrion'), ursa:$('#nUrsa'), hydra:$('#nHydra') }, sTotal = $('#sTotal'), sMrr = $('#sMrr'), sCl = $('#sClients');
+sTotal._fmt = eur; sMrr._fmt = eur; sCl._fmt = v => NF.format(Math.round(v));
+const NF1 = new Intl.NumberFormat('de-DE', { maximumFractionDigits:1 });
+function calc(show = true){
+  const n = {}; let once = 0, add = 0, newPerMonth = 0;
+  Object.entries(SL).forEach(([k, el]) => {
+    n[k] = +el.value; once += n[k] * PAKETI[k].jednokratno; add += n[k] * PAKETI[k].mjesecno; newPerMonth += n[k];
+    $('#v' + k[0].toUpperCase() + k.slice(1)).textContent = NF1.format(n[k]) + ' / mj';
+    el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min) * 100 + '%');
+  });
+  const months = Array.from({ length:12 }, (_, i) => ({ once, rec:(i + 1) * add }));
+  const max = Math.max(1, ...months.map(m => m.once + m.rec));
+  months.forEach((m, i) => {
+    const tot = m.once + m.rec, st = cols[i].firstChild;
+    st.style.height = show ? (tot / max * 100) + '%' : '0%';
+    st.firstChild.style.height = tot ? (m.once / tot * 100) + '%' : '0%';
+    st.title = `${i + 1}. mjesec: ${eur(tot)}`;
+  });
+  const tv = $('.tv', cols[11]); tv.textContent = eur(months[11].once + months[11].rec); tv.style.bottom = `calc(${show ? 100 * (months[11].once + months[11].rec) / max : 0}% + 6px)`;
+  const total = months.reduce((s, m) => s + m.once + m.rec, 0), mrr = 12 * add, cl = 12 * newPerMonth;
+  if (show){ animNum(sTotal, total, sTotal._cur || 0, 900); animNum(sMrr, mrr, sMrr._cur || 0, 900); animNum(sCl, cl, sCl._cur || 0, 900); }
+}
+Object.values(SL).forEach(el => { el.addEventListener('input', () => calc(true)); el.addEventListener('pointerup', () => el.blur()); });
+
+/* =========================================================
+   3. ENERGIJA, MUZIKA I ZVUK
+   Energija E raste polako od prvog do zadnjeg slajda (bez skokova).
+   Ista E pokreće muziku i animacije, pa promjena nije primjetna,
+   ali gledalac ostaje budan do kraja.
+   ========================================================= */
+const clamp = v => Math.max(0, Math.min(1, v));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const energijaSlajda = i => .12 + .88 * Math.pow(i / Math.max(1, slides.length - 1), 1.15);
+let E = 0, Et = 0, beat = 0, pulse = 0;
+
+const AU = { ctx:null, master:null, fx:null, space:null, noise:null, muted:false };
+const ok = () => AU.ctx && !AU.muted;
+function initAudio(){
+  if (AU.ctx) return;
+  const c = AU.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  AU.master = c.createGain(); AU.master.gain.value = .9;
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
+  AU.master.connect(comp); comp.connect(c.destination);
+  AU.an = c.createAnalyser(); AU.an.fftSize = 256; AU.an.smoothingTimeConstant = .6; comp.connect(AU.an); AU.data = new Uint8Array(AU.an.frequencyBinCount);
+  AU.fx = c.createGain(); AU.fx.connect(AU.master);
+  AU.space = c.createDelay(2); AU.space.delayTime.value = .45;
+  const fb = c.createGain(), lp = c.createBiquadFilter(); fb.gain.value = .4; lp.type = 'lowpass'; lp.frequency.value = 2400;
+  AU.space.connect(lp); lp.connect(fb); fb.connect(AU.space); lp.connect(AU.master);
+  AU.noise = c.createBuffer(1, c.sampleRate, c.sampleRate);
+  const d = AU.noise.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
+}
+function env(g, t, a, peak, d){ g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
+function osc(type, f, t, dur, peak, dest, a = .01){
+  const o = AU.ctx.createOscillator(), g = AU.ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); env(g, t, a, peak, dur);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + a + dur + .05); return { o, g };
+}
+function hit(t, dur, peak, ftype, freq, dest, q = 1){
+  const c = AU.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = AU.noise; f.type = ftype; f.Q.value = q; f.frequency.value = freq; env(g, t, .004, peak, dur);
+  s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t + dur + .05);
+}
+const sfx = { click(){ if (!ok()) return; osc('sine', 1250, AU.ctx.currentTime, .07, .014, AU.fx); },
+              msg(){ if (!ok()) return; const t = AU.ctx.currentTime; osc('sine', 880, t, .12, .012, AU.fx); osc('sine', 1320, t + .06, .14, .01, AU.fx); } };
+
+// koliko je glasan svaki sloj muzike za datu energiju (0 – 1)
+const SLOJEVI = e => ({
+  pad:   .85 - e * .2,          // mekani akordi, uvijek
+  zvona: 1 - ss(.35, .7, e) * .7,// rijetka zvonca na početku
+  arp:   ss(.08, .45, e),       // arpeggio ulazi rano i tiho
+  bas:   ss(.28, .6, e),
+  hat:   ss(.4, .72, e),
+  kick:  ss(.5, .82, e),        // bubanj tek u drugoj polovini
+  snare: ss(.66, .92, e),
+  lead:  ss(.78, 1, e)          // melodija pred kraj
+});
+function startMusic(){
+  if (AU.music) return; AU.music = true;
+  const c = AU.ctx;
+  const fade = c.createGain(), vol = c.createGain();
+  fade.gain.setValueAtTime(0, c.currentTime); fade.gain.linearRampToValueAtTime(1, c.currentTime + 6);   // lagani ulaz
+  vol.gain.value = .32; fade.connect(vol); vol.connect(AU.master);
+  const L = {};
+  Object.keys(SLOJEVI(0)).forEach(k => { L[k] = c.createGain(); L[k].gain.value = 0; L[k].connect(fade); });
+  const duck = c.createGain(), padLP = c.createBiquadFilter(); padLP.type = 'lowpass'; padLP.frequency.value = 800; padLP.Q.value = .7;
+  duck.connect(padLP); padLP.connect(L.pad);
+  const arpLP = c.createBiquadFilter(); arpLP.type = 'lowpass'; arpLP.Q.value = 4; arpLP.frequency.value = 450; arpLP.connect(L.arp);
+  const dl = c.createDelay(1.5), fb = c.createGain(); dl.delayTime.value = .4; fb.gain.value = .3; arpLP.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(L.arp);
+  L.zvona.connect(AU.space); L.lead.connect(AU.space);
+  const sn = c.createGain(); sn.gain.value = .2; L.snare.connect(sn); sn.connect(AU.space);
+
+  const PROG = [   // Am · F · C · G
+    { root:110,    pad:[220, 261.63, 329.63], arp:[440, 523.25, 659.25, 880, 659.25, 523.25, 659.25, 783.99] },
+    { root:87.31,  pad:[174.61, 220, 261.63], arp:[349.23, 440, 523.25, 698.46, 523.25, 440, 523.25, 659.25] },
+    { root:130.81, pad:[196, 261.63, 329.63], arp:[392, 523.25, 659.25, 783.99, 659.25, 523.25, 659.25, 880] },
+    { root:98,     pad:[196, 246.94, 293.66], arp:[392, 493.88, 587.33, 783.99, 587.33, 493.88, 587.33, 739.99] }
+  ];
+  const LEAD = { 0:659.25, 3:783.99, 6:880, 10:783.99, 12:659.25, 16:698.46, 19:659.25, 22:523.25, 26:587.33, 28:523.25,
+                 32:783.99, 35:880, 38:1046.5, 42:987.77, 44:783.99, 48:739.99, 51:783.99, 54:587.33, 58:659.25 };
+  let lv = SLOJEVI(0);
+  const on = k => lv[k] > .004;
+  function apply(){                     // prati energiju, glatko
+    const t = c.currentTime; lv = SLOJEVI(E);
+    Object.keys(L).forEach(k => L[k].gain.setTargetAtTime(lv[k], t, .5));
+    vol.gain.setTargetAtTime(.3 + .22 * E, t, .8);
+    padLP.frequency.setTargetAtTime(800 + 2200 * E, t, .8);
+    arpLP.frequency.setTargetAtTime(450 + 3800 * E, t, .8);
+  }
+  const pad = (fs, t, d) => fs.forEach(f => [-7, 7].forEach(dt => {
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.028, t + .6); g.gain.setValueAtTime(.028, t + d - .3); g.gain.linearRampToValueAtTime(0, t + d + .5);
+    o.connect(g); g.connect(duck); o.start(t); o.stop(t + d + .6);
+  }));
+  const zvona = (ch, t, S) => { for (let n = 0; n < 4; n++){ if (Math.random() < .45) continue;
+    osc('sine', ch.pad[Math.random() * 3 | 0] * (Math.random() < .5 ? 2 : 4), t + n * S * 4 + Math.random() * .08, 2.2, .03, L.zvona, .02); } };
+  const kick = t => { const k = osc('sine', 150, t, .36, .55, L.kick, .004); k.o.frequency.exponentialRampToValueAtTime(44, t + .12);
+    const d = .6 * lv.kick; if (d > .02){ duck.gain.cancelScheduledValues(t); duck.gain.setValueAtTime(1 - d, t); duck.gain.linearRampToValueAtTime(1, t + .3); } };
+  const snare = t => { hit(t, .18, .42, 'bandpass', 1900, L.snare, .9); const s = osc('triangle', 210, t, .08, .2, L.snare, .003); s.o.frequency.exponentialRampToValueAtTime(150, t + .08); };
+  const hat = (t, v) => hit(t, .045, v, 'highpass', 8000, L.hat, .7);
+  const bas = (f, t, d) => { const o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f; fl.type = 'lowpass'; fl.Q.value = 6; fl.frequency.setValueAtTime(1100, t); fl.frequency.exponentialRampToValueAtTime(180, t + d);
+    env(g, t, .006, .2, d); o.connect(fl); fl.connect(g); g.connect(L.bas); o.start(t); o.stop(t + d + .1);
+    osc('sine', f / 2, t, d, .16, L.bas, .006); };
+  const arp = (f, t) => osc('sawtooth', f, t, .17, .09, arpLP, .004);
+  const lead = (f, t) => { osc('triangle', f, t, .55, .14, L.lead, .01); osc('sine', f * 2, t, .4, .04, L.lead, .01); };
+  function play(n, t, S){
+    const s = n % 16, bar = n / 16 | 0, ch = PROG[bar % 4];
+    if (s === 0){ pad(ch.pad, t, S * 16); if (on('zvona')) zvona(ch, t, S); }
+    if (on('arp')) arp(ch.arp[s % 8] * (s >= 8 && bar % 2 ? 2 : 1), t);
+    if (on('bas') && s % 2 === 0) bas(s % 4 === 2 ? ch.root * 2 : ch.root, t, S * 1.6);
+    if (on('kick') && s % 4 === 0) kick(t);
+    if (on('hat')){ if (s % 4 === 2) hat(t, .08); else if (s % 2) hat(t, .03); }
+    if (on('snare') && (s === 4 || s === 12)) snare(t);
+    if (on('lead')){ const f = LEAD[n % 64]; if (f) lead(f, t); }
+  }
+  let step = 0, nt = c.currentTime + .1, tick = 0;
+  apply();
+  setInterval(() => {
+    if (++tick % 8 === 0) apply();
+    const now = c.currentTime;
+    if (nt < now - .05) nt = now + .05;
+    while (nt < now + .2){ const S = 60 / (100 + 14 * E) / 4; play(step++, nt, S); nt += S; }   // tempo polako raste 100 → 114
+  }, 25);
+}
+
+/* =========================================================
+   4. ZVIJEZDE: na početku miruju, pred kraj polako teku ka gledaocu
+   ========================================================= */
+const sc = $('#stars'), sg = sc.getContext('2d'), neb = $('#nebula'), backword = $('#backword');
+let W = 0, H = 0, stars = [], motes = [], shoot = null, nextShoot = 6, nebRot = 0;
+const mouse = { x:0, y:0 }, par = { x:0, y:0 };
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; });
+const newStar = z => ({ x:Math.random() * 4 - 2, y:Math.random() * 4 - 2, z,
+  r:Math.random() < .92 ? Math.random() * .7 + .25 : Math.random() * 1.1 + .9, a:Math.random() * .55 + .3,
+  tw:Math.random() * 1.8 + .4, ph:Math.random() * 6.28, v:Math.random() < .18 });
+function makeStars(){
+  stars = Array.from({ length:Math.min(950, Math.round(W * H / 1300)) }, () => newStar(.04 + Math.random() * .96));
+  motes = Array.from({ length:44 }, () => ({ x:Math.random() * W, y:Math.random() * H, r:Math.random() * 1.6 + .6, v:Math.random() * 10 + 6, ph:Math.random() * 6.28 }));
+}
+function drawStars(t, dt){
+  sg.clearRect(0, 0, W, H);
+  const speed = .006 + .05 * E, F = Math.max(W, H) * .5, cx = W / 2 - par.x * 30, cy = H / 2 - par.y * 30, twk = .6 + .9 * E;
+  for (const s of stars){
+    s.z -= speed * dt;
+    if (s.z < .04) Object.assign(s, newStar(1));
+    const x = cx + s.x / s.z * F * .5, y = cy + s.y / s.z * F * .5;
+    if (x < -4 || x > W + 4 || y < -4 || y > H + 4) continue;
+    const near = 1 - s.z;
+    sg.globalAlpha = s.a * Math.min(1, near * 5) * (.6 + .4 * Math.sin(t * s.tw * twk + s.ph));
+    sg.fillStyle = s.v ? '#d9a8ff' : '#fff';
+    sg.beginPath(); sg.arc(x, y, s.r * (.6 + .9 * near), 0, 6.283); sg.fill();
+  }
+  // svjetleće čestice koje se polako dižu (pojavljuju se kako raste energija)
+  const ma = .35 * ss(.25, .8, E);
+  if (ma > .01){
+    sg.fillStyle = '#c26bff';
+    for (const m of motes){
+      m.y -= m.v * dt * (.3 + E); m.x += Math.sin(t * .5 + m.ph) * .2;
+      if (m.y < -10){ m.y = H + 10; m.x = Math.random() * W; }
+      sg.globalAlpha = ma * (.5 + .5 * Math.sin(t + m.ph));
+      sg.beginPath(); sg.arc(m.x, m.y, m.r, 0, 6.283); sg.fill();
+    }
+  }
+  // zvijezda padalica, sve češće
+  nextShoot -= dt;
+  if (nextShoot <= 0 && !shoot){ shoot = { x:W * (.3 + Math.random() * .6), y:H * Math.random() * .35, vx:-(420 + Math.random() * 200), vy:170 + Math.random() * 90, l:0 };
+    nextShoot = 4 + 10 * (1 - E) + Math.random() * 4; }
+  if (shoot){
+    shoot.l += dt; shoot.x += shoot.vx * dt; shoot.y += shoot.vy * dt;
+    const k = shoot.l < .15 ? shoot.l / .15 : Math.max(0, 1 - (shoot.l - .15) / .8), ex = shoot.x - shoot.vx * .14, ey = shoot.y - shoot.vy * .14;
+    const g = sg.createLinearGradient(shoot.x, shoot.y, ex, ey); g.addColorStop(0, `rgba(235,210,255,${.9 * k})`); g.addColorStop(1, 'rgba(176,38,255,0)');
+    sg.globalAlpha = 1; sg.strokeStyle = g; sg.lineWidth = 1.3; sg.beginPath(); sg.moveTo(shoot.x, shoot.y); sg.lineTo(ex, ey); sg.stroke();
+    if (k <= 0) shoot = null;
+  }
+  sg.globalAlpha = 1;
+  // maglina iza svega diše u ritmu muzike
+  nebRot += dt * (.2 + .8 * E);
+  neb.style.opacity = Math.min(1, .35 + .55 * E + pulse * .25).toFixed(3);
+  neb.style.transform = `scale(${(1 + pulse * .05).toFixed(4)}) rotate(${nebRot.toFixed(2)}deg)`;
+}
+
+/* =========================================================
+   5. PLANETA: isti shader kao na sajtu (WebGL, bez biblioteka)
+   ========================================================= */
+const NOISE = `
+vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
+vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
+vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);
+  vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
+  float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);
+  vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+  vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;
+  return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+float fbm(vec3 p){float v=0.,a=.5;for(int i=0;i<6;i++){v+=a*snoise(p);p*=2.03;a*=.5;}return v;}
+`;
+const VS = `attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0., 1.); }`;
+const FS = `precision highp float;
+uniform vec2 uRes; uniform float uTime; uniform vec3 uLight; uniform mat3 uRot;
+uniform vec2 uC; uniform float uR; uniform float uAlpha; uniform float uPulse;
+${NOISE}
+vec3 palette(float t){
+  vec3 c0=vec3(.04,.01,.10), c1=vec3(.16,.04,.33), c2=vec3(.38,.12,.70),
+       c3=vec3(.62,.22,.98), c4=vec3(.80,.52,1.), c5=vec3(.97,.90,1.);
+  t=clamp(t,0.,1.)*5.;
+  if(t<1.) return mix(c0,c1,t); if(t<2.) return mix(c1,c2,t-1.);
+  if(t<3.) return mix(c2,c3,t-2.); if(t<4.) return mix(c3,c4,t-3.); return mix(c4,c5,t-4.);
+}
+void main(){
+  vec2 fc = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 uv = (fc - uC) / uR; uv.y = -uv.y;
+  float r = length(uv);
+  if (r > 1.74) { gl_FragColor = vec4(0.); return; }
+  vec4 col = vec4(0.);
+  if (r >= .985){
+    float t = clamp((r - .985) / .75, 0., 1.);
+    float g = pow(1. - t, 3.2);
+    float side = .55 + .45*dot(normalize(uv), normalize(uLight.xy));
+    float breathe = .9 + .1*sin(uTime*.8) + uPulse*.45;
+    vec3 c = mix(vec3(.49,.23,.93), vec3(.85,.6,1.), pow(1.-t, 6.));
+    float a = g * side;
+    col = vec4(c * g * side * breathe * 1.4 * a, a);
+  }
+  if (r < 1.){
+    vec3 N = vec3(uv, sqrt(1. - r*r));
+    vec3 p = uRot * N;
+    float tm = uTime * .015;
+    vec3 q = vec3(fbm(p*1.6 + vec3(0., tm, 0.)), fbm(p*1.6 + vec3(5.2, 1.3, tm)), 0.);
+    float warp = fbm(p*2.2 + q*1.8);
+    float band = .5 + .5*sin(p.y*16. + warp*5.5);
+    float detail = fbm(p*7. + warp*2.) * .5 + .5;
+    float v = band*.55 + detail*.55 - .1;
+    vec3 sc = normalize(vec3(.75, -.28, .6));
+    float storm = smoothstep(.22, 0., distance(p, sc) + fbm(p*9.)*.05);
+    v += storm*.45;
+    vec3 cl = palette(pow(clamp(v,0.,1.), 1.25));
+    vec3 V = vec3(0., 0., 1.);
+    float ndl = dot(N, normalize(uLight));
+    float diff = smoothstep(-.25, 1., ndl);
+    vec3 Hh = normalize(normalize(uLight) + V);
+    float spec = pow(max(dot(N, Hh), 0.), 40.) * .25;
+    float fres = pow(1. - max(dot(N, V), 0.), 2.6);
+    vec3 c = cl * (.05 + 1.25*diff) + vec3(.95,.85,1.)*spec;
+    c += vec3(.69,.15,1.) * fres * (.35 + .9*max(ndl+.3,0.));
+    // oblaci koji se kreću brže od površine
+    float ca = uTime * .025;
+    vec3 pcl = vec3(p.x*cos(ca) + p.z*sin(ca), p.y, -p.x*sin(ca) + p.z*cos(ca));
+    float cloud = smoothstep(.05, .65, fbm(pcl*vec3(2.6, 6.5, 2.6) + q*1.4));
+    c = mix(c, vec3(.94,.86,1.) * (.12 + 1.15*diff), cloud * .3);
+    // tanak svijetli rub i blagi sjaj noćne strane
+    float rim = pow(1. - max(dot(N, V), 0.), 7.) * smoothstep(-.5, .7, ndl);
+    c += vec3(.9,.75,1.) * rim * .85;
+    c += vec3(.28,.06,.5) * (1. - diff) * fres * .5;
+    float edge = 1. - smoothstep(1. - 1.6 / uR, 1., r);
+    col = mix(col, vec4(min(c, vec3(1.)), 1.), edge);
+  }
+  gl_FragColor = col * uAlpha;
+}`;
+const pc = $('#planet'), pcss = $('#planetCss');
+let gl = null, U = {}, PR = 1, drawn = false;
+try {
+  gl = pc.getContext('webgl', { alpha:true, premultipliedAlpha:true, antialias:false });
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'aPos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  ['uRes', 'uTime', 'uLight', 'uRot', 'uC', 'uR', 'uAlpha', 'uPulse'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  gl.uniform3f(U.uLight, -.65, .5, .75);
+} catch (e) {
+  console.warn('WebGL planeta nije dostupna, koristim CSS planetu.', e);
+  gl = null; pc.style.display = 'none'; pcss.style.display = 'block';
+}
+const mul = (a, b) => { const r = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]; return r; };
+const Rx = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };
+const Ry = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
+const Rz = a => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; };
+let spin = 0, tiltX = .18, tiltY = 0, ptime = 0;
+const P = { x:0, y:0, R:0, a:0 }, T = { x:0, y:0, R:0, a:0 };
+const fill = () => mobile() ? .52 : .56;
+function slotPos(el, slide){
+  let x = 0, y = 0, e = el;
+  while (e && e !== slide){ x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+  return { x:x + el.offsetWidth / 2, y:y + el.offsetHeight / 2 - slide.scrollTop, w:el.offsetWidth };
+}
+function target(){
+  const s = slides[cur]; if (!s) return;
+  const mode = s.dataset.planet;
+  if (mode === 'slot'){ const r = slotPos($('.slot', s), s); T.x = r.x; T.y = r.y; T.R = r.w * (+s.dataset.fill || fill()) / 2; T.a = 1; }
+  else if (mode === 'horizon'){ T.R = Math.max(W * .62, 520); T.x = W / 2; T.y = H * .84 + T.R; T.a = 1; }
+  else T.a = 0;
+}
+let fromStar = false;
+function placeOnEnter(){
+  target();
+  const mode = slides[cur].dataset.planet;
+  if (fromStar && T.a > 0){ P.x = T.x; P.y = T.y; P.R = 3; fromStar = false; }          // zvijezda iz uvoda postaje planeta
+  else if (P.a < .05 && T.a > 0){ P.x = T.x; P.R = T.R * (mode === 'horizon' ? 1 : .82); P.y = T.y + (mode === 'horizon' ? H * .3 : 0); }
+  if (T.a === 0){ T.x = P.x; T.y = P.y; T.R = P.R * .8; }
+}
+function resize(){
+  W = innerWidth; H = innerHeight;
+  const d = Math.min(devicePixelRatio || 1, 2); sc.width = W * d; sc.height = H * d; sg.setTransform(d, 0, 0, d, 0, 0); makeStars();
+  if (gl){ PR = Math.min(devicePixelRatio || 1, 1.5); pc.width = Math.round(W * PR); pc.height = Math.round(H * PR);
+    gl.viewport(0, 0, pc.width, pc.height); gl.uniform2f(U.uRes, pc.width, pc.height); drawn = true; }
+  if (cur >= 0){ target(); if (T.a){ P.x = T.x; P.y = T.y; P.R = T.R; } }
+}
+addEventListener('resize', resize);
+function renderPlanet(dt){
+  ptime += dt; spin += dt * (.09 + .05 * E);
+  tiltX += (.18 + mouse.y * .15 - tiltX) * .04; tiltY += (mouse.x * .25 - tiltY) * .04;
+  if (!gl){ pcss.style.opacity = P.a; pcss.style.transform = `translate(${P.x}px,${P.y}px) scale(${P.R / 100})`; return; }
+  if (P.a > .003){
+    gl.uniformMatrix3fv(U.uRot, false, new Float32Array(mul(mul(mul(Rx(tiltX), Ry(tiltY)), Rz(.32)), Ry(spin))));
+    gl.uniform1f(U.uTime, ptime); gl.uniform2f(U.uC, P.x * PR, P.y * PR); gl.uniform1f(U.uR, P.R * PR); gl.uniform1f(U.uAlpha, Math.min(1, P.a)); gl.uniform1f(U.uPulse, pulse);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); drawn = true;
+  } else if (drawn){ gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); drawn = false; }
+}
+
+/* razgovor sa AI recepcijom (slajd AI sistemi) */
+const chat = $('#chat'), chatMsgs = $$('.msg', chat), typing = $('.typing', chat);
+let chatT = [];
+function runChat(play){
+  chatT.forEach(clearTimeout); chatT = [];
+  chatMsgs.forEach(m => m.classList.remove('show')); typing.classList.remove('show');
+  if (!play) return;
+  let t = 1000;
+  chatMsgs.forEach(m => {
+    const ai = m.classList.contains('a');
+    if (ai){ chatT.push(setTimeout(() => { m.before(typing); typing.classList.add('show'); }, t)); t += 1400; }
+    chatT.push(setTimeout(() => { typing.classList.remove('show'); m.classList.add('show'); sfx.msg(); }, t));
+    t += ai ? 1600 : 1200;
+  });
+}
+
+/* =========================================================
+   6. NAVIGACIJA
+   ========================================================= */
+const menu = $('#menu'), groups = [];
+slides.forEach((s, k) => { if (s.dataset.menu){ groups.push(k); menu.insertAdjacentHTML('beforeend', `<button data-go="${k}">${s.dataset.menu}</button>`); } });
+const menuBtns = $$('#menu button'), bar = $('#bar'), count = $('#count'), deckEl = $('#deck'), trackI = $('#bar');
+function show(n, sound = true){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  if (n === cur) return;
+  slides.forEach((s, k) => s.classList.toggle('active', k === n));
+  cur = n; placeOnEnter();
+  if (sound) sfx.click();
+  const s = slides[n];
+  let g = 0; groups.forEach((from, i) => { if (n >= from) g = i; });
+  if (s.dataset.in){ const gi = groups.findIndex(k => slides[k].dataset.menu === s.dataset.in); if (gi >= 0) g = gi; }
+  menuBtns.forEach((b, i) => b.classList.toggle('on', i === g));
+  bar.style.width = ((n + 1) / slides.length * 100) + '%';
+  count.textContent = String(n + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+  // brojevi se odbrojavaju
+  $$('.num[data-k]', s).forEach(el => { if (el._val != null){ el.textContent = el._fmt(0); setTimeout(() => animNum(el, el._val, 0, 1400), 600); } });
+  // proračun i krug namjene
+  if (s.contains(barsEl)){ sTotal._cur = sMrr._cur = sCl._cur = 0; calc(false); setTimeout(() => calc(true), 500); }
+  segs.forEach((c, i) => { c.style.transitionDelay = s.contains(donut) ? (.7 + i * .15) + 's' : '0s'; c.style.strokeDasharray = s.contains(donut) ? `${c._len} ${C - c._len}` : `0 ${C}`; });
+  runChat(s.contains(chat));
+  // energija za muziku i animacije raste polako, slajd po slajd
+  Et = energijaSlajda(n);
+  deckEl.style.setProperty('--spd', (1.15 - .4 * Et).toFixed(3)); deckEl.style.setProperty('--en', Et.toFixed(3));
+  document.body.classList.toggle('hero-on', n === 0);
+}
+const next = () => show(cur + 1), prev = () => show(cur - 1);
+$('#next').addEventListener('click', e => { e.stopPropagation(); next(); });
+$('#prev').addEventListener('click', e => { e.stopPropagation(); prev(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && started){ e.stopPropagation(); show(+b.dataset.go); } });
+$('#deck').addEventListener('click', e => {
+  if (!started || e.target.closest('a,button,input,label,.card,.chan li,.stat,.ctrl,.chart')) return;
+  next();
+});
+const snd = $('#snd'), eqb = $$('#snd i b');
+function toggleSound(){
+  AU.muted = !AU.muted; snd.classList.toggle('off', AU.muted);
+  if (AU.ctx) AU.master.gain.setTargetAtTime(AU.muted ? 0 : .9, AU.ctx.currentTime, .08);
+}
+snd.addEventListener('click', e => { e.stopPropagation(); toggleSound(); });
+addEventListener('keydown', e => {
+  if (!started){ if (['Enter', ' ', 'ArrowRight'].includes(e.key)){ e.preventDefault(); begin(); } return; }
+  if (e.target.matches && e.target.matches('input')) return;      // klizač koristi strelice
+  const k = e.key;
+  if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(k)){ e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)){ e.preventDefault(); prev(); }
+  else if (k === 'm' || k === 'M') toggleSound();
+  else if (k === 'f' || k === 'F'){ if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); }
+  else if (k === 'Home') show(0);
+  else if (k === 'End') show(slides.length - 1);
+});
+let sx = 0;
+addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive:true });
+addEventListener('touchend', e => { if (!started || (e.target.matches && e.target.matches('input'))) return; const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 60) d < 0 ? next() : prev(); });
+
+const intro = $('#intro');
+function begin(){
+  if (started) return; started = true;
+  initAudio(); AU.ctx.resume(); startMusic();
+  intro.classList.add('out'); document.body.classList.add('on');
+  fromStar = true; setTimeout(() => show(0, false), 250);
+}
+intro.addEventListener('click', begin);
+
+/* =========================================================
+   7. GLAVNA PETLJA
+   ========================================================= */
+resize(); calc(false);
+let last = performance.now();
+(function loop(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  par.x += (mouse.x - par.x) * .04; par.y += (mouse.y - par.y) * .04;
+  E += (Et - E) * (1 - Math.exp(-dt / 6));            // energija klizi polako (oko 6 s)
+  let b = 0;
+  if (AU.an && !AU.muted){ AU.an.getByteFrequencyData(AU.data); b = clamp(((AU.data[0] + AU.data[1] + AU.data[2]) / 3 - 140) / 110);
+    eqb.forEach((q, i) => q.style.transform = `scaleY(${(.2 + AU.data[1 + i * 3] / 255 * .8).toFixed(2)})`); }
+  beat += (b - beat) * (b > beat ? .5 : .1); pulse = beat * E;
+  trackI.style.filter = `brightness(${(1 + pulse * .8).toFixed(3)})`;
+  drawStars(now / 1000, dt);
+  if (cur >= 0 && slides[cur].dataset.planet === 'slot') target();
+  const k = 1 - Math.exp(-dt * 2.4), ka = 1 - Math.exp(-dt * (T.a > P.a ? 1.3 : 3.2));
+  P.x += (T.x - P.x) * k; P.y += (T.y - P.y) * k; P.R += (T.R - P.R) * k; P.a += (T.a - P.a) * ka;
+  renderPlanet(dt);
+  if (cur === 0) backword.style.top = P.y + 'px';
+  requestAnimationFrame(loop);
+})(last);
+})();
+</script>
+</body>
+</html>
